@@ -53,3 +53,51 @@
     );
   border: 2px solid #ffffff1a;
 }
+
+/* Compte à rebours 2027 en direct (features/home/components/live-countdown.tsx).
+   Section temporaire : bandeau bg-surface aux bords d'« À propos ». */
+.live-strip :focus-visible {
+  outline: 2px solid #5f75f5;
+  outline-offset: 3px;
+}
+
+.AppDark .live-strip :focus-visible {
+  outline-color: #9edcff;
+}
+
+/* Lecteur révélé au clic : 0fr → 1fr. Le contenu est monté dans le même rendu. */
+.live-reveal {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 0.3s ease;
+}
+
+.live-reveal[data-open="true"] {
+  grid-template-rows: 1fr;
+}
+
+.live-reveal > div {
+  min-height: 0;
+  overflow: hidden;
+}
+
+.live-reveal[data-still="true"] {
+  transition: none;
+}
+
+/* Le cadre 16:9 tient entier sous l'en-tête fixe, quelle que soit la hauteur d'écran. */
+.live-player {
+  max-width: max(320px, calc((100vh - 220px) * 16 / 9));
+}
+
+@supports (height: 100svh) {
+  .live-player {
+    max-width: max(320px, calc((100svh - 220px) * 16 / 9));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .live-reveal {
+    transition: none;
+  }
+}
