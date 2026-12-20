@@ -2,6 +2,7 @@ import React from "react";
 
 import About from "@features/home/components/about";
 import Hero from "@features/home/components/hero";
+import LiveCountdown from "@features/home/components/live-countdown";
 import RegionalLinks from "@features/agency/components/regional-links";
 
 /* ============================================================================
@@ -87,6 +88,8 @@ const Homepage = () => {
   return (
     <>
       <Hero />
+      {/* Temporaire : le direct YouTube du Nouvel An, masqué d'office après le 1er janvier 2027 à midi. */}
+      <LiveCountdown />
       <About />
       {/* Les réalisations clients vivent sur /projects, pas ici. */}
       <ITOverview />

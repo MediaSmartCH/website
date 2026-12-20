@@ -258,6 +258,25 @@ const home = {
     contactProjectBusiness: "Business website",
     contactProjectRefonte: "Redesign / migration",
     contactProjectApp: "Custom web application",
-    contactProjectOther: "Other / not sure yet"
+    contactProjectOther: "Other / not sure yet",
+
+    // 2027 countdown live on YouTube (section shown until 1 January 2027, noon).
+    liveBadge: "Live",
+    liveTitle: "The 2027 countdown, live",
+    liveDescription:
+        "Until 1 January, MediaSmart is streaming a non-stop countdown on YouTube: music day and night, your chat messages on screen and a big party at midnight, Paris time.",
+    liveTitleAfter: "Happy New Year 2027!",
+    liveDescriptionAfter:
+        "The stream goes on until noon: join the party and leave a message in the chat, it will show up on screen.",
+    liveCountdownLabel: "2027 arrives in",
+    liveDays: "days",
+    liveHours: "hours",
+    liveMinutes: "min",
+    liveSeconds: "s",
+    livePlay: "Watch the live stream",
+    liveOpenYoutube: "Open on YouTube",
+    livePlayerTitle: "2027 countdown live on YouTube",
+    livePosterAlt: "2027 countdown live on mediasmart.ch",
+    livePrivacy: "Playing loads YouTube's player."
 };
 export default home;
