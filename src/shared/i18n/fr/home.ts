@@ -267,22 +267,26 @@ const home = {
     contactProjectOther: "Autre / je ne sais pas encore",
 
     // Compte à rebours 2027 en direct sur YouTube (section visible jusqu'au 1er janvier 2027, midi).
-    liveBadge: "En direct",
-    liveTitle: "Le compte à rebours 2027, en direct",
+    // Retirées avec la refonte en bandeau : liveBadge ("En direct") et livePosterAlt
+    // ("Compte à rebours 2027 en direct sur mediasmart.ch").
+    liveTitle: "Le compte à rebours <span>2027</span>, en direct",
     liveDescription:
-        "Jusqu'au 1er janvier, MediaSmart diffuse un compte à rebours en continu sur YouTube : de la musique jour et nuit, vos messages du chat affichés à l'écran et une grande fête à minuit, heure de Paris.",
-    liveTitleAfter: "Bonne année 2027 !",
+        "MediaSmart le diffuse en continu sur YouTube jusqu'au 1er janvier à midi : de la musique, vos messages du chat affichés à l'écran et la fête à minuit, heure de Paris.",
+    liveTitleAfter: "Bonne année <span>2027</span> !",
     liveDescriptionAfter:
-        "Le direct continue jusqu'à midi : rejoignez la fête et laissez un message dans le chat, il s'affichera à l'écran.",
+        "Le direct continue jusqu'à midi : rejoignez la fête et écrivez dans le chat, votre message s'affichera à l'écran.",
+    liveDescriptionEnded: "Le direct est terminé. Merci d'avoir fêté 2027 avec MediaSmart !",
     liveCountdownLabel: "2027 arrive dans",
-    liveDays: "jours",
-    liveHours: "heures",
+    liveDays: "j",
+    liveHours: "h",
     liveMinutes: "min",
     liveSeconds: "s",
     livePlay: "Regarder le direct",
+    liveClose: "Fermer le lecteur",
     liveOpenYoutube: "Ouvrir sur YouTube",
-    livePlayerTitle: "Compte à rebours 2027 en direct sur YouTube",
-    livePosterAlt: "Compte à rebours 2027 en direct sur mediasmart.ch",
-    livePrivacy: "La lecture charge le lecteur de YouTube."
+    liveNewTab: "(nouvel onglet)",
+    livePrivacy: "Le lecteur YouTube ne se charge qu'au clic.",
+    liveChatHint: "Pour écrire dans le chat, ouvrez le direct sur YouTube.",
+    livePlayerTitle: "Compte à rebours 2027 en direct sur YouTube"
 };
 export default home;

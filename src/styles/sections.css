@@ -55,76 +55,49 @@
 }
 
 /* Compte à rebours 2027 en direct (features/home/components/live-countdown.tsx).
-   Section temporaire : la carte reprend la nuit du direct YouTube, quel que
-   soit le thème, pour que le passage du site à la vidéo soit sans couture. */
-.live-card {
-  background:
-    radial-gradient(60% 80% at 85% 20%, rgba(181, 20, 253, 0.28) 0%, transparent 70%),
-    radial-gradient(50% 70% at 10% 100%, rgba(89, 195, 255, 0.18) 0%, transparent 70%),
-    var(--palette-night-900);
-  box-shadow: 0 40px 120px -60px rgba(20, 23, 45, 0.7);
+   Section temporaire : bandeau bg-surface aux bords d'« À propos ». */
+.live-strip :focus-visible {
+  outline: 2px solid #5f75f5;
+  outline-offset: 3px;
 }
 
-.live-dot {
-  width: 9px;
-  height: 9px;
-  border-radius: 9999px;
-  background: #ff3b4e;
-  box-shadow: 0 0 0 0 rgba(255, 59, 78, 0.6);
-  animation: live-pulse 2s ease-out infinite;
+.AppDark .live-strip :focus-visible {
+  outline-color: #9edcff;
 }
 
-@keyframes live-pulse {
-  0% { box-shadow: 0 0 0 0 rgba(255, 59, 78, 0.55); }
-  70% { box-shadow: 0 0 0 10px rgba(255, 59, 78, 0); }
-  100% { box-shadow: 0 0 0 0 rgba(255, 59, 78, 0); }
+/* Lecteur révélé au clic : 0fr → 1fr. Le contenu est monté dans le même rendu. */
+.live-reveal {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 0.3s ease;
 }
 
-.live-digits {
-  font-variant-numeric: tabular-nums;
-  background: linear-gradient(90deg, #ffffff 0%, #d9ccff 100%);
-  background-clip: text;
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
+.live-reveal[data-open="true"] {
+  grid-template-rows: 1fr;
 }
 
-.live-frame {
-  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.08), 0 30px 80px -40px rgba(181, 20, 253, 0.6);
+.live-reveal > div {
+  min-height: 0;
+  overflow: hidden;
 }
 
-.live-play {
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 58px;
-  height: 58px;
-  padding-left: 3px;
-  border-radius: 9999px;
-  color: #fff;
-  background: linear-gradient(135deg, #b514fd 0%, #5f75f5 100%);
-  box-shadow: 0 12px 40px -8px rgba(181, 20, 253, 0.7);
-  transform: translate(-50%, -50%);
-  transition: transform 0.25s ease;
+.live-reveal[data-still="true"] {
+  transition: none;
 }
 
-@media (min-width: 768px) {
-  .live-play { width: 74px; height: 74px; padding-left: 4px; }
+/* Le cadre 16:9 tient entier sous l'en-tête fixe, quelle que soit la hauteur d'écran. */
+.live-player {
+  max-width: max(320px, calc((100vh - 220px) * 16 / 9));
 }
 
-.live-poster:hover .live-play,
-.live-poster:focus-visible .live-play {
-  transform: translate(-50%, -50%) scale(1.08);
-}
-
-.live-poster:focus-visible {
-  outline: 3px solid #9edcff;
-  outline-offset: -3px;
+@supports (height: 100svh) {
+  .live-player {
+    max-width: max(320px, calc((100svh - 220px) * 16 / 9));
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .live-dot { animation: none; }
-  .live-play { transition: none; }
+  .live-reveal {
+    transition: none;
+  }
 }

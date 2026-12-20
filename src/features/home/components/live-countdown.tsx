@@ -1,24 +1,29 @@
 import React from "react";
-import { ExternalLink, Play } from "lucide-react";
+import { ExternalLink } from "lucide-react";
 
+import RichText from "@shared/components/rich-text";
 import { useAppSelector } from "@shared/hooks/store-hooks";
 import { useTranslations } from "@shared/i18n/translator";
-
-import poster1280 from "@assets/images/live/live-2027-1280.webp";
-import poster768 from "@assets/images/live/live-2027-768.webp";
 
 /* ============================================================================
  * COMPTE À REBOURS 2027 EN DIRECT — SECTION TEMPORAIRE
  * MediaSmart diffuse un compte à rebours du Nouvel An sur YouTube, du
- * 20 décembre 2026 au 1er janvier 2027 à midi. Cette section le met en avant
- * sur l'accueil et disparaît d'elle-même à la fin du direct : rien à retirer
- * le 1er janvier, mais le composant peut être supprimé ensuite (avec les clés
- * home.live* et les images de src/assets/images/live).
+ * 20 décembre 2026 au 1er janvier 2027 à midi. Cette section le signale sous
+ * le hero : un bandeau bg-surface aux bords d'« À propos », avec les tuiles de
+ * compte à rebours du site (styles/components/countdown.css, celles de la
+ * carte Voice Studio) à la place d'une illustration.
  *
- * Le lecteur YouTube n'est chargé qu'au clic (« façade ») : pas de requête
- * vers YouTube ni de cookie tant que le visiteur ne lance pas la vidéo, et
- * aucun coût sur le chargement de l'accueil. Le domaine youtube-nocookie.com
- * est autorisé dans la CSP (frame-src) et la Permissions-Policy de vercel.json.
+ * Le lecteur YouTube n'est chargé qu'au clic : avant, aucune image, aucune
+ * requête vers YouTube, aucun cookie. Le domaine youtube-nocookie.com est
+ * autorisé dans la CSP (frame-src) et la Permissions-Policy de vercel.json.
+ *
+ * La section disparaît d'elle-même le 1er janvier à midi, sauf pour qui a
+ * déjà cliqué sur le lecteur pendant sa visite : elle reste alors en place avec
+ * un texte de fin, pour ne rien retirer sous son curseur ni lui faire perdre
+ * le focus clavier. Ensuite, à supprimer : ce composant et son import dans
+ * home-page.tsx, les clés home.live*, les règles .live-* de sections.css, les
+ * modificateurs .launch-countdown-lg/-surface de countdown.css et
+ * src/assets/images/live/.
  * ========================================================================== */
 
 const VIDEO_ID = "eN_d-M0wNxM";
@@ -29,6 +34,9 @@ const EMBED_URL = `https://www.youtube-nocookie.com/embed/${VIDEO_ID}?autoplay=1
 const NEW_YEAR_MS = Date.UTC(2026, 11, 31, 23, 0, 0);
 /** Fin du direct : 1er janvier 2027, midi heure de Paris. */
 const LIVE_END_MS = Date.UTC(2027, 0, 1, 11, 0, 0);
+
+/** Durée de l'ouverture du lecteur (.live-reveal dans sections.css). */
+const REVEAL_MS = 300;
 
 type Remaining = { days: number; hours: number; minutes: number; seconds: number };
 
@@ -43,20 +51,40 @@ function remainingUntil(target: number, now: number): Remaining {
   };
 }
 
-/** L'heure courante, rafraîchie à chaque changement de seconde ; null avant le montage
- *  (le HTML pré-rendu ne doit pas figer l'heure de la compilation). */
+/** L'heure courante, rafraîchie à chaque changement de seconde jusqu'à minuit,
+ *  puis une fois par minute (les tuiles affichent 2027, plus rien ne bouge),
+ *  et plus du tout après la fin du direct.
+ *  null seulement au pré-rendu (scripts/prerender.mjs) : le HTML ne fige pas
+ *  l'heure de la compilation. Le navigateur fait un createRoot, pas une
+ *  hydratation, donc son premier rendu a déjà les bons chiffres. */
 function useNow(): number | null {
-  const [now, setNow] = React.useState<number | null>(null);
+  const [now, setNow] = React.useState<number | null>(() =>
+    import.meta.env.SSR ? null : Date.now()
+  );
 
   React.useEffect(() => {
     let timer = 0;
     const tick = () => {
       const t = Date.now();
       setNow(t);
-      timer = window.setTimeout(tick, 1000 - (t % 1000) + 5);
+      if (t >= LIVE_END_MS) return;
+      const delay =
+        t < NEW_YEAR_MS ? 1000 - (t % 1000) + 5 : Math.min(60_000, LIVE_END_MS - t + 5);
+      timer = window.setTimeout(tick, delay);
+    };
+    // Au réveil de l'ordinateur ou au retour sur l'onglet, on se recale tout de
+    // suite au lieu d'attendre la fin d'un délai qui peut aller jusqu'à une minute.
+    const onVisible = () => {
+      if (document.visibilityState !== "visible") return;
+      window.clearTimeout(timer);
+      tick();
     };
     tick();
-    return () => window.clearTimeout(timer);
+    document.addEventListener("visibilitychange", onVisible);
+    return () => {
+      window.clearTimeout(timer);
+      document.removeEventListener("visibilitychange", onVisible);
+    };
   }, []);
 
   return now;
@@ -64,144 +92,191 @@ function useNow(): number | null {
 
 const pad = (n: number) => String(n).padStart(2, "0");
 
+/** « 11 jours, 12 heures et 33 minutes » : les secondes ne sont dites que dans la
+ *  dernière minute, pour que le nom accessible ne change qu'une fois par minute.
+ *  Les pluriels viennent d'Intl, sans clé de traduction de plus. */
+function spokenRemaining(left: Remaining, lang: string): string {
+  const fmt = (value: number, unit: "day" | "hour" | "minute" | "second") =>
+    new Intl.NumberFormat(lang, { style: "unit", unit, unitDisplay: "long" }).format(value);
+  const parts = [
+    left.days > 0 ? fmt(left.days, "day") : null,
+    left.hours > 0 ? fmt(left.hours, "hour") : null,
+    left.minutes > 0 ? fmt(left.minutes, "minute") : null,
+  ].filter((p): p is string => p !== null);
+  if (parts.length === 0) parts.push(fmt(left.seconds, "second"));
+  return typeof Intl.ListFormat === "function"
+    ? new Intl.ListFormat(lang, { style: "long", type: "conjunction" }).format(parts)
+    : parts.join(", ");
+}
+
 const LiveCountdown: React.FC = () => {
-  const languageReducer = useAppSelector((state) => state.language.currentLanguage);
-  const t = useTranslations(languageReducer);
-
+  // Tous les hooks d'abord : rien ne doit se trouver sous le retour anticipé de midi.
+  const language = useAppSelector((state) => state.language.currentLanguage);
+  const animationsEnabled = useAppSelector((state) => state.animations.enabled);
+  const t = useTranslations(language);
   const now = useNow();
-  const [playing, setPlaying] = React.useState(false);
+  const [open, setOpen] = React.useState(false);
+  // Passe à true au premier clic et n'en redescend plus : après midi, le bandeau
+  // reste en place pour qui l'a utilisé, sinon fermer le lecteur ferait
+  // disparaître la section sous le curseur, avec le focus clavier.
+  const [used, setUsed] = React.useState(false);
+  const frameRef = React.useRef<HTMLDivElement>(null);
 
-  // Au pré-rendu et au premier affichage, on se fie à l'horloge de la machine ;
-  // ensuite à l'horloge qui avance, pour que la section s'efface d'elle-même à midi.
+  // Une fois le lecteur ouvert, on l'amène dans l'écran s'il dépasse en bas.
+  React.useEffect(() => {
+    if (!open) return undefined;
+    const still =
+      !animationsEnabled || window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const id = window.setTimeout(
+      () => {
+        frameRef.current?.scrollIntoView({ block: "nearest", behavior: still ? "instant" : "smooth" });
+      },
+      still ? 0 : REVEAL_MS + 20
+    );
+    return () => window.clearTimeout(id);
+  }, [open, animationsEnabled]);
+
+  // Au pré-rendu, l'heure de la compilation décide du texte et de l'affichage.
   const clock = now ?? Date.now();
-  if (clock >= LIVE_END_MS) return null;
+  // Midi passé : la section s'efface, sauf pour qui s'en est servi.
+  const ended = clock >= LIVE_END_MS;
+  if (ended && !used) return null;
 
   const afterMidnight = clock >= NEW_YEAR_MS;
-  const left = now === null ? null : remainingUntil(NEW_YEAR_MS, now);
-
-  const units: Array<[string, string]> = left
-    ? [
-        [String(left.days), t.text("home.liveDays")],
-        [pad(left.hours), t.text("home.liveHours")],
-        [pad(left.minutes), t.text("home.liveMinutes")],
-        [pad(left.seconds), t.text("home.liveSeconds")],
-      ]
-    : [
-        ["–", t.text("home.liveDays")],
-        ["––", t.text("home.liveHours")],
-        ["––", t.text("home.liveMinutes")],
-        ["––", t.text("home.liveSeconds")],
-      ];
+  const left = now === null || afterMidnight ? null : remainingUntil(NEW_YEAR_MS, now);
+  const labels = [
+    t.text("home.liveDays"),
+    t.text("home.liveHours"),
+    t.text("home.liveMinutes"),
+    t.text("home.liveSeconds"),
+  ];
+  const tiles: Array<[string, string]> = afterMidnight
+    ? ["2", "0", "2", "7"].map((digit) => [digit, "\u00a0"])
+    : left
+      ? [left.days, left.hours, left.minutes, left.seconds].map((v, i) => [pad(v), labels[i]])
+      : labels.map((label) => ["––", label]);
+  const timerA11y = left
+    ? {
+        role: "timer",
+        "aria-label": `${t.text("home.liveCountdownLabel")} ${spokenRemaining(left, language)}`,
+      }
+    : { "aria-hidden": true as const };
 
   return (
     <section
       id="live-2027"
       aria-labelledby="live-2027-title"
-      className="w-full homepage-container px-[25px] md:px-[50px] lg:px-[50px] xl:px-[100px] 2xl:px-[160px] mx-auto pt-[10px] pb-[60px] lg:pb-[90px]"
+      className="live-strip scroll-mt-[120px] w-full homepage-container px-[25px] md:px-[40px] lg:px-[50px] xl:px-[60px] 2xl:px-[70px] pb-[40px] mx-auto"
     >
-      <div className="live-card relative overflow-hidden rounded-[24px] lg:rounded-[32px] p-[22px] md:p-[34px] xl:p-[48px] text-white">
-        <div className="relative grid gap-[28px] lg:gap-[48px] lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] items-center">
-          <div>
-            <p className="flex items-center gap-[10px] font-poppins text-[13px] md:text-[14px] text-white/80">
-              <span className="live-dot" aria-hidden="true" />
-              {t.text("home.liveBadge")}
-              <span className="text-white/40" aria-hidden="true">·</span>
-              <span className="text-white/60">YouTube</span>
-            </p>
-
-            <h2
+      <div className="bg-surface rounded-[15px] lg:rounded-[20px] xl:rounded-[25px] 2xl:rounded-[30px] px-[20px] md:px-[40px] lg:px-[64px] xl:px-[80px] 2xl:px-[100px] py-[24px] md:py-[28px] xl:py-[32px]">
+        <div
+          className={`grid justify-items-center gap-y-[20px] text-center lg:mx-auto lg:max-w-[620px] lg:justify-items-start lg:text-left xl:mx-0 xl:max-w-none ${
+            open ? "" : "xl:grid-cols-[minmax(0,1fr)_auto] xl:gap-x-[80px]"
+          }`}
+        >
+          <div className="max-w-[620px] xl:max-w-[560px] xl:col-start-1 xl:row-start-1">
+            <RichText
+              as="h2"
               id="live-2027-title"
-              className="mt-[14px] font-redDisplay font-bold leading-[1.1] text-[28px] md:text-[36px] xl:text-[44px]"
-            >
-              {afterMidnight ? t.text("home.liveTitleAfter") : t.text("home.liveTitle")}
-            </h2>
-
-            <p className="mt-[14px] font-redDisplay font-light text-white/75 leading-[1.6] text-[15px] xl:text-[17px] max-w-[46ch]">
-              {afterMidnight ? t.text("home.liveDescriptionAfter") : t.text("home.liveDescription")}
-            </p>
-
-            {/* Pendant la lecture, c'est la vidéo qui compte : le lecteur YouTube a quelques
-                secondes de retard et deux décomptes décalés côte à côte sèmeraient le doute. */}
-            {!afterMidnight && !playing && (
-              <div className="mt-[26px]">
-                <p className="font-poppins text-[13px] text-white/60">{t.text("home.liveCountdownLabel")}</p>
-                <div
-                  className="mt-[8px] flex items-end gap-[18px] md:gap-[26px]"
-                  role="timer"
-                  aria-live="off"
-                >
-                  {units.map(([value, label], i) => (
-                    <div key={i} className="flex flex-col">
-                      <span className="live-digits font-redDisplay font-light leading-none text-[38px] md:text-[48px] xl:text-[56px]">
-                        {value}
-                      </span>
-                      <span className="mt-[6px] font-poppins text-[12px] text-white/55">{label}</span>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            )}
-
-            <div className="mt-[28px] flex flex-wrap items-center gap-x-[22px] gap-y-[12px]">
-              {!playing && (
-                <button
-                  type="button"
-                  onClick={() => setPlaying(true)}
-                  className="custom-btn2 middle-out px-[22px] h-[46px] rounded-[5px] text-white font-poppins font-light text-[14px] xl:text-[15px] flex items-center gap-[10px]"
-                >
-                  <Play size={16} aria-hidden="true" />
-                  {t.text("home.livePlay")}
-                </button>
+              html={t.text(afterMidnight ? "home.liveTitleAfter" : "home.liveTitle")}
+              className="it-service-title text-heading font-redDisplay font-bold text-[22px] md:text-[26px] 2xl:text-[30px] leading-[1.2]"
+            />
+            <p className="text-body text-pretty mt-[6px] font-poppins font-light text-[13px] md:text-[14px] xl:text-[15px] 2xl:text-[16px] leading-relaxed">
+              {t.text(
+                ended
+                  ? "home.liveDescriptionEnded"
+                  : afterMidnight
+                    ? "home.liveDescriptionAfter"
+                    : "home.liveDescription"
               )}
+            </p>
+          </div>
+
+          {/* Pendant la lecture, c'est la vidéo qui compte : le lecteur YouTube a quelques
+              secondes de retard et deux décomptes décalés côte à côte sèmeraient le doute. */}
+          {!open && (
+            <div
+              {...timerA11y}
+              className="launch-countdown launch-countdown-surface launch-countdown-lg xl:col-start-2 xl:row-start-1 xl:row-span-2 xl:self-center xl:justify-self-end"
+            >
+              <div className="flex justify-center gap-[6px] md:gap-[10px]" aria-hidden="true">
+                {tiles.map(([value, label], i) => (
+                  <span key={i} className="launch-countdown-unit">
+                    <span className="launch-countdown-value">{value}</span>
+                    <span className="launch-countdown-label text-muted">{label}</span>
+                  </span>
+                ))}
+              </div>
+            </div>
+          )}
+
+          <div className="w-full xl:col-start-1 xl:row-start-2">
+            <div className="flex flex-col items-center gap-[4px] sm:flex-row sm:justify-center sm:gap-[20px] lg:justify-start">
+              <button
+                type="button"
+                onClick={() => {
+                  setUsed(true);
+                  setOpen((o) => !o);
+                }}
+                aria-expanded={open}
+                aria-controls="live-2027-player"
+                aria-describedby={open ? undefined : "live-2027-privacy"}
+                className="custom-btn flex min-h-[44px] w-full max-w-[280px] sm:w-auto items-center justify-center rounded-[5px] px-[22px] font-poppins text-[14px] font-medium text-white"
+              >
+                <span className="custom-btn-inner">
+                  {t.text(open ? "home.liveClose" : "home.livePlay")}
+                </span>
+              </button>
               <a
                 href={WATCH_URL}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-[8px] font-poppins text-[14px] text-white/80 underline-offset-4 hover:underline focus-visible:underline"
+                className="text-accent inline-flex min-h-[44px] items-center gap-1.5 font-poppins text-[13px] underline-offset-2 hover:underline"
               >
+                <ExternalLink size={14} aria-hidden="true" />
                 {t.text("home.liveOpenYoutube")}
-                <ExternalLink size={15} aria-hidden="true" />
+                <span className="sr-only"> {t.text("home.liveNewTab")}</span>
               </a>
             </div>
+            {!open && (
+              <p
+                id="live-2027-privacy"
+                className="text-muted mt-[2px] font-poppins font-light text-[12px]"
+              >
+                {t.text("home.livePrivacy")}
+              </p>
+            )}
           </div>
+        </div>
 
+        <div
+          id="live-2027-player"
+          className="live-reveal"
+          data-open={open}
+          data-still={!animationsEnabled}
+        >
           <div>
-            <div className="live-frame relative w-full overflow-hidden rounded-[16px] lg:rounded-[20px] bg-black" style={{ aspectRatio: "16 / 9" }}>
-              {playing ? (
-                <iframe
-                  src={EMBED_URL}
-                  title={t.text("home.livePlayerTitle")}
-                  className="absolute inset-0 h-full w-full"
-                  allow="autoplay; fullscreen; picture-in-picture"
-                  allowFullScreen
-                  referrerPolicy="strict-origin-when-cross-origin"
-                />
-              ) : (
-                <button
-                  type="button"
-                  onClick={() => setPlaying(true)}
-                  className="live-poster group absolute inset-0 h-full w-full"
-                  aria-label={t.text("home.livePlay")}
+            {open && (
+              <div className="pt-[22px] md:pt-[28px]">
+                <div
+                  ref={frameRef}
+                  className="live-player relative mx-auto xl:ml-0 w-full aspect-video overflow-hidden rounded-[10px] lg:rounded-[12px] xl:rounded-[15px] 2xl:rounded-[20px] bg-[#14172d] scroll-mt-[120px] scroll-mb-[24px]"
                 >
-                  <img
-                    src={poster1280}
-                    srcSet={`${poster768} 768w, ${poster1280} 1280w`}
-                    sizes="(min-width: 1024px) 58vw, 100vw"
-                    alt={t.text("home.livePosterAlt")}
-                    width={1280}
-                    height={720}
-                    loading="lazy"
-                    decoding="async"
-                    className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.02]"
+                  <iframe
+                    src={EMBED_URL}
+                    title={t.text("home.livePlayerTitle")}
+                    allow="autoplay; fullscreen"
+                    allowFullScreen
+                    referrerPolicy="strict-origin-when-cross-origin"
+                    className="absolute inset-0 h-full w-full"
                   />
-                  <span className="live-play" aria-hidden="true">
-                    <Play size={30} fill="currentColor" />
-                  </span>
-                </button>
-              )}
-            </div>
-            {!playing && (
-              <p className="mt-[10px] font-poppins text-[12px] text-white/55">{t.text("home.livePrivacy")}</p>
+                </div>
+                {!ended && (
+                  <p className="text-muted mt-[10px] text-center xl:text-left font-poppins font-light text-[12px] md:text-[13px]">
+                    {t.text("home.liveChatHint")}
+                  </p>
+                )}
+              </div>
             )}
           </div>
         </div>
