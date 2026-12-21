@@ -8,7 +8,7 @@ import { useTranslations } from "@shared/i18n/translator";
 /* ============================================================================
  * COMPTE À REBOURS 2027 EN DIRECT — SECTION TEMPORAIRE
  * MediaSmart diffuse un compte à rebours du Nouvel An sur YouTube, du
- * 20 décembre 2026 au 1er janvier 2027 à midi. Cette section le signale sous
+ * 20 décembre 2026 au 1er janvier 2027 à 20 h. Cette section le signale sous
  * le hero : un bandeau bg-surface aux bords d'« À propos », avec les tuiles de
  * compte à rebours du site (styles/components/countdown.css, celles de la
  * carte Voice Studio) à la place d'une illustration.
@@ -17,7 +17,7 @@ import { useTranslations } from "@shared/i18n/translator";
  * requête vers YouTube, aucun cookie. Le domaine youtube-nocookie.com est
  * autorisé dans la CSP (frame-src) et la Permissions-Policy de vercel.json.
  *
- * La section disparaît d'elle-même le 1er janvier à midi, sauf pour qui a
+ * La section disparaît d'elle-même le 1er janvier à 20 h, sauf pour qui a
  * déjà cliqué sur le lecteur pendant sa visite : elle reste alors en place avec
  * un texte de fin, pour ne rien retirer sous son curseur ni lui faire perdre
  * le focus clavier. Ensuite, à supprimer : ce composant et son import dans
@@ -32,8 +32,8 @@ const EMBED_URL = `https://www.youtube-nocookie.com/embed/${VIDEO_ID}?autoplay=1
 
 /** Minuit, heure de Paris (UTC+1), le 1er janvier 2027. */
 const NEW_YEAR_MS = Date.UTC(2026, 11, 31, 23, 0, 0);
-/** Fin du direct : 1er janvier 2027, midi heure de Paris. */
-const LIVE_END_MS = Date.UTC(2027, 0, 1, 11, 0, 0);
+/** Fin du direct : 1er janvier 2027, 20 h heure de Paris. */
+const LIVE_END_MS = Date.UTC(2027, 0, 1, 19, 0, 0);
 
 /** Durée de l'ouverture du lecteur (.live-reveal dans sections.css). */
 const REVEAL_MS = 300;
@@ -110,13 +110,13 @@ function spokenRemaining(left: Remaining, lang: string): string {
 }
 
 const LiveCountdown: React.FC = () => {
-  // Tous les hooks d'abord : rien ne doit se trouver sous le retour anticipé de midi.
+  // Tous les hooks d'abord : rien ne doit se trouver sous le retour anticipé de fin de direct.
   const language = useAppSelector((state) => state.language.currentLanguage);
   const animationsEnabled = useAppSelector((state) => state.animations.enabled);
   const t = useTranslations(language);
   const now = useNow();
   const [open, setOpen] = React.useState(false);
-  // Passe à true au premier clic et n'en redescend plus : après midi, le bandeau
+  // Passe à true au premier clic et n'en redescend plus : après la fin, le bandeau
   // reste en place pour qui l'a utilisé, sinon fermer le lecteur ferait
   // disparaître la section sous le curseur, avec le focus clavier.
   const [used, setUsed] = React.useState(false);
@@ -138,7 +138,7 @@ const LiveCountdown: React.FC = () => {
 
   // Au pré-rendu, l'heure de la compilation décide du texte et de l'affichage.
   const clock = now ?? Date.now();
-  // Midi passé : la section s'efface, sauf pour qui s'en est servi.
+  // Direct terminé : la section s'efface, sauf pour qui s'en est servi.
   const ended = clock >= LIVE_END_MS;
   if (ended && !used) return null;
 

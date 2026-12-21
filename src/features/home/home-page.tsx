@@ -88,7 +88,7 @@ const Homepage = () => {
   return (
     <>
       <Hero />
-      {/* Temporaire : le direct YouTube du Nouvel An, masqué d'office après le 1er janvier 2027 à midi. */}
+      {/* Temporaire : le direct YouTube du Nouvel An, masqué d'office après le 1er janvier 2027 à 20 h. */}
       <LiveCountdown />
       <About />
       {/* Les réalisations clients vivent sur /projects, pas ici. */}
