@@ -260,15 +260,15 @@ const home = {
     contactProjectApp: "Custom web application",
     contactProjectOther: "Other / not sure yet",
 
-    // 2027 countdown live on YouTube (section shown until 1 January 2027, noon).
+    // 2027 countdown live on YouTube (section shown until 1 January 2027, 8 pm).
     // Removed with the strip redesign: liveBadge ("Live") and livePosterAlt
     // ("2027 countdown live on mediasmart.ch").
     liveTitle: "The <span>2027</span> countdown, live",
     liveDescription:
-        "MediaSmart is streaming it non-stop on YouTube until noon on 1 January: music, your chat messages on screen and the party at midnight, Paris time.",
+        "MediaSmart is streaming it non-stop on YouTube until 8 pm on 1 January: music, your chat messages on screen and the party at midnight, Paris time.",
     liveTitleAfter: "Happy New Year <span>2027</span>!",
     liveDescriptionAfter:
-        "The stream goes on until noon: join the party and write in the chat, your message will show up on screen.",
+        "The stream goes on until 8 pm: join the party and write in the chat, your message will show up on screen.",
     liveDescriptionEnded: "The stream has ended. Thanks for celebrating 2027 with MediaSmart!",
     liveCountdownLabel: "2027 arrives in",
     liveDays: "d",

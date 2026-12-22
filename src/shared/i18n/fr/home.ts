@@ -266,15 +266,15 @@ const home = {
     contactProjectApp: "Application web sur mesure",
     contactProjectOther: "Autre / je ne sais pas encore",
 
-    // Compte à rebours 2027 en direct sur YouTube (section visible jusqu'au 1er janvier 2027, midi).
+    // Compte à rebours 2027 en direct sur YouTube (section visible jusqu'au 1er janvier 2027, 20 h).
     // Retirées avec la refonte en bandeau : liveBadge ("En direct") et livePosterAlt
     // ("Compte à rebours 2027 en direct sur mediasmart.ch").
     liveTitle: "Le compte à rebours <span>2027</span>, en direct",
     liveDescription:
-        "MediaSmart le diffuse en continu sur YouTube jusqu'au 1er janvier à midi : de la musique, vos messages du chat affichés à l'écran et la fête à minuit, heure de Paris.",
+        "MediaSmart le diffuse en continu sur YouTube jusqu'au 1er janvier à 20 h : de la musique, vos messages du chat affichés à l'écran et la fête à minuit, heure de Paris.",
     liveTitleAfter: "Bonne année <span>2027</span> !",
     liveDescriptionAfter:
-        "Le direct continue jusqu'à midi : rejoignez la fête et écrivez dans le chat, votre message s'affichera à l'écran.",
+        "Le direct continue jusqu'à 20 h : rejoignez la fête et écrivez dans le chat, votre message s'affichera à l'écran.",
     liveDescriptionEnded: "Le direct est terminé. Merci d'avoir fêté 2027 avec MediaSmart !",
     liveCountdownLabel: "2027 arrive dans",
     liveDays: "j",
