@@ -134,6 +134,11 @@
       "statusCode": 301
     },
     {
+      "source": "/live",
+      "destination": "https://www.youtube.com/channel/UCzykIeB6l_yMNhN_C65WzBg/live",
+      "permanent": false
+    },
+    {
       "source": "/",
       "destination": "/fr",
       "permanent": true

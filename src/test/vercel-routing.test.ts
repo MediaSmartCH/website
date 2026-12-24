@@ -62,6 +62,20 @@ describe("trailing slashes", () => {
   });
 });
 
+describe("live shortcut", () => {
+  it("sends /live to the channel's current stream with a temporary redirect", () => {
+    // Temporary on purpose: browsers cache a permanent redirect for good, and
+    // this address stops making sense once the 2027 countdown is over.
+    expect(
+      vercelConfig.redirects.find((redirect) => redirect.source === "/live")
+    ).toEqual({
+      source: "/live",
+      destination: "https://www.youtube.com/channel/UCzykIeB6l_yMNhN_C65WzBg/live",
+      permanent: false,
+    });
+  });
+});
+
 describe("404 route data", () => {
   it.each(LANGUAGES)("keeps the %s not-found page out of the index", (language) => {
     const seo = seoData.routeSeoByLanguage[language]["not-found"];

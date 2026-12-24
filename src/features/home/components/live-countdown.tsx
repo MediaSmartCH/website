@@ -22,8 +22,9 @@ import { useTranslations } from "@shared/i18n/translator";
  * un texte de fin, pour ne rien retirer sous son curseur ni lui faire perdre
  * le focus clavier. Ensuite, à supprimer : ce composant et son import dans
  * home-page.tsx, les clés home.live*, les règles .live-* de sections.css, les
- * modificateurs .launch-countdown-lg/-surface de countdown.css et
- * src/assets/images/live/.
+ * modificateurs .launch-countdown-lg/-surface de countdown.css,
+ * src/assets/images/live/, et la redirection /live de vercel.json avec son
+ * test.
  * ========================================================================== */
 
 const VIDEO_ID = "eN_d-M0wNxM";
