@@ -35,7 +35,8 @@ import { useTranslations } from "@shared/i18n/translator";
  * La section disparaît d'elle-même le 1er janvier à 20 h, sauf pour qui a
  * déjà cliqué sur le lecteur pendant sa visite : elle reste alors en place avec
  * un texte de fin, pour ne rien retirer sous son curseur ni lui faire perdre
- * le focus clavier. Sur la page, il ne reste que le texte de fin.
+ * le focus clavier. Sur la page, il ne reste que le texte de fin, une fois le
+ * lecteur refermé.
  *
  * Ensuite, à supprimer :
  *   - ce composant et son import dans home-page.tsx, les clés home.live*, les
@@ -129,10 +130,15 @@ function spokenRemaining(left: Remaining, lang: string): string {
     : parts.join(", ");
 }
 
-/** « jours », « heures »… : le mot entier sous les grandes tuiles de la page. */
-const unitName = (lang: string, unit: "day" | "hour" | "minute" | "second"): string =>
+/** « jours », « heures »… : le mot entier sous les grandes tuiles de la page, accordé
+ *  avec leur nombre. Au pré-rendu, il n'y a pas encore de nombre : le pluriel. */
+const unitName = (
+  lang: string,
+  unit: "day" | "hour" | "minute" | "second",
+  count = 2
+): string =>
   new Intl.NumberFormat(lang, { style: "unit", unit, unitDisplay: "long" })
-    .formatToParts(2)
+    .formatToParts(count)
     .find((part) => part.type === "unit")?.value ?? "";
 
 type LiveCountdownProps = {
@@ -154,6 +160,20 @@ const LiveCountdown: React.FC<LiveCountdownProps> = ({ page = false }) => {
   // disparaître la section sous le curseur, avec le focus clavier.
   const [used, setUsed] = React.useState(false);
   const frameRef = React.useRef<HTMLDivElement>(null);
+  const introRef = React.useRef<HTMLParagraphElement>(null);
+
+  // Sur la page, les boutons partent avec la fin du direct. Si l'un d'eux a le focus
+  // clavier, il passe au texte de fin, juste au-dessus, au lieu de se perdre. React
+  // appelle ce nettoyage avant de retirer les boutons ; sans useCallback, ce serait à
+  // chaque seconde.
+  const controlsRef = React.useCallback(
+    (controls: HTMLDivElement | null) => () => {
+      if (controls?.contains(document.activeElement)) {
+        introRef.current?.focus({ preventScroll: true });
+      }
+    },
+    []
+  );
 
   // Une fois le lecteur ouvert, on l'amène dans l'écran s'il dépasse en bas.
   React.useEffect(() => {
@@ -172,9 +192,10 @@ const LiveCountdown: React.FC<LiveCountdownProps> = ({ page = false }) => {
   // Au pré-rendu, l'heure de la compilation décide du texte et de l'affichage.
   const clock = now ?? Date.now();
   // Direct terminé : la section s'efface, sauf pour qui s'en est servi. La page,
-  // elle, garde son titre et le texte de fin, sans rien à lancer.
+  // elle, garde son titre et le texte de fin, sans rien à lancer : seul un lecteur
+  // encore ouvert reste, le temps de le fermer.
   const ended = clock >= LIVE_END_MS;
-  const idle = ended && !used;
+  const idle = ended && !(page ? open : used);
   if (idle && !page) return null;
 
   const afterMidnight = clock >= NEW_YEAR_MS;
@@ -188,7 +209,12 @@ const LiveCountdown: React.FC<LiveCountdownProps> = ({ page = false }) => {
         : "liveDescription";
   const left = now === null || afterMidnight ? null : remainingUntil(NEW_YEAR_MS, now);
   const labels = page
-    ? (["day", "hour", "minute", "second"] as const).map((unit) => unitName(language, unit))
+    ? [
+        unitName(language, "day", left?.days),
+        unitName(language, "hour", left?.hours),
+        unitName(language, "minute", left?.minutes),
+        unitName(language, "second", left?.seconds),
+      ]
     : [
         t.text("home.liveDays"),
         t.text("home.liveHours"),
@@ -210,6 +236,8 @@ const LiveCountdown: React.FC<LiveCountdownProps> = ({ page = false }) => {
     : { "aria-hidden": true as const };
   const intro = (
     <p
+      ref={introRef}
+      tabIndex={page ? -1 : undefined}
       className={`text-body text-pretty font-poppins font-light text-[13px] md:text-[14px] xl:text-[15px] 2xl:text-[16px] leading-relaxed ${
         page ? "max-w-[600px]" : "mt-[6px]"
       }`}
@@ -301,7 +329,10 @@ const LiveCountdown: React.FC<LiveCountdownProps> = ({ page = false }) => {
           {page && intro}
 
           {!idle && (
-            <div className={page ? "w-full" : "w-full xl:col-start-1 xl:row-start-2"}>
+            <div
+              ref={page ? controlsRef : undefined}
+              className={page ? "w-full" : "w-full xl:col-start-1 xl:row-start-2"}
+            >
               <div
                 className={`flex flex-col items-center gap-[4px] sm:flex-row sm:justify-center sm:gap-[20px] ${
                   page ? "" : "lg:justify-start"
