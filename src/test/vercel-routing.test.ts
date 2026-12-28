@@ -12,8 +12,6 @@
 
 import { describe, expect, it } from "vitest";
 
-import { SWISS_LIVE, watchUrl } from "@features/live-2027/lib/lives";
-
 import seoData from "@shared/seo/route-seo-data.json";
 import vercelConfig from "../../vercel.json";
 
@@ -65,19 +63,33 @@ describe("trailing slashes", () => {
 });
 
 describe("live shortcut", () => {
-  it("sends /live to the Swiss countdown stream with a temporary redirect", () => {
-    // The video itself, not the channel's /live page: once several streams run
-    // at the same time, YouTube picks which one that page shows. Same id as the
-    // player's, in features/live-2027/lib/lives.ts.
+  it("sends /live to the page of the ten countdown streams, in the visitor's language", () => {
+    // The page rather than one video: ten streams run at once, and it opens on
+    // the Swiss one. Visitors whose first language is not French get the English
+    // page. Order matters: Vercel applies the first redirect that matches.
     // Temporary on purpose: browsers cache a permanent redirect for good, and
     // this address stops making sense once the 2027 countdown is over.
     expect(
-      vercelConfig.redirects.find((redirect) => redirect.source === "/live")
-    ).toEqual({
-      source: "/live",
-      destination: watchUrl(SWISS_LIVE.videoId),
-      permanent: false,
-    });
+      vercelConfig.redirects.filter((redirect) => redirect.source === "/live")
+    ).toEqual([
+      {
+        source: "/live",
+        has: [{ type: "header", key: "accept-language", value: "[Ff][Rr].*" }],
+        destination: "/fr/compte-a-rebours-2027",
+        permanent: false,
+      },
+      {
+        source: "/live",
+        destination: "/en/compte-a-rebours-2027",
+        permanent: false,
+      },
+    ]);
+  });
+
+  it.each(LANGUAGES)("points at a page that exists in %s", (language) => {
+    expect(destinationFor(`/${language}/compte-a-rebours-2027`)).toBe(
+      `/generated-pages/${language}-compte-a-rebours-2027.html`
+    );
   });
 });
 
