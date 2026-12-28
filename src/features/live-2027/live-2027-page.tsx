@@ -3,8 +3,9 @@
  *
  * En haut, la section du direct de l'accueil (LiveCountdown, prop `page`) : les
  * mêmes tuiles, le même lecteur chargé au clic. Dessous, les dix lives avec
- * l'heure suisse de leur minuit. Le 1er janvier à 20 h, il ne reste que le texte
- * de fin.
+ * l'heure suisse de leur minuit. Le 1er janvier à 20 h, le direct suisse laisse
+ * son texte de fin ; la liste reste tant qu'un autre live tourne, donc jusqu'au
+ * 2 janvier à 5 h.
  *
  * La même adresse sert aux deux langues, comme pour toutes les pages du site :
  * routeKeyByPath, les hreflang et le sélecteur de langue ne changent que le
@@ -20,7 +21,7 @@ import { ExternalLink } from "lucide-react";
 import Contact from "@features/contact/components/deferred-contact";
 import LiveCountdown, { useNow } from "@features/home/components/live-countdown";
 import {
-  LIVE_END_MS,
+  LAST_END_MS,
   LIVES,
   liveState,
   NEW_YEAR_MS,
@@ -40,9 +41,9 @@ function LivesTable() {
   const language = useAppSelector((state) => state.language.currentLanguage);
   const t = useTranslations(language);
   // Au pré-rendu, l'heure de la compilation suffit : aucune ligne n'affiche l'heure courante.
-  const now = useNow() ?? Date.now();
+  const now = useNow(LAST_END_MS) ?? Date.now();
 
-  if (now >= LIVE_END_MS) return null;
+  if (now >= LAST_END_MS) return null;
 
   return (
     <section

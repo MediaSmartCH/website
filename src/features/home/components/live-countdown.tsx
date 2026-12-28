@@ -35,7 +35,7 @@ import { useTranslations } from "@shared/i18n/translator";
  * La section disparaît d'elle-même le 1er janvier à 20 h, sauf pour qui a
  * déjà cliqué sur le lecteur pendant sa visite : elle reste alors en place avec
  * un texte de fin, pour ne rien retirer sous son curseur ni lui faire perdre
- * le focus clavier. Sur la page, il ne reste que le texte de fin, une fois le
+ * le focus clavier. Sur la page, elle ne garde que son texte de fin, une fois le
  * lecteur refermé.
  *
  * Ensuite, à supprimer :
@@ -73,12 +73,12 @@ function remainingUntil(target: number, now: number): Remaining {
 }
 
 /** L'heure courante, rafraîchie à chaque changement de seconde jusqu'à minuit,
- *  puis une fois par minute (les tuiles affichent 2027, plus rien ne bouge),
- *  et plus du tout après la fin du direct.
+ *  puis à chaque minute ronde (les tuiles affichent 2027, plus rien ne bouge),
+ *  et plus du tout après `endMs`, la fin du direct si rien n'est précisé.
  *  null seulement au pré-rendu (scripts/prerender.mjs) : le HTML ne fige pas
  *  l'heure de la compilation. Le navigateur fait un createRoot, pas une
  *  hydratation, donc son premier rendu a déjà les bons chiffres. */
-export function useNow(): number | null {
+export function useNow(endMs: number = LIVE_END_MS): number | null {
   const [now, setNow] = React.useState<number | null>(() =>
     import.meta.env.SSR ? null : Date.now()
   );
@@ -88,10 +88,10 @@ export function useNow(): number | null {
     const tick = () => {
       const t = Date.now();
       setNow(t);
-      if (t >= LIVE_END_MS) return;
-      const delay =
-        t < NEW_YEAR_MS ? 1000 - (t % 1000) + 5 : Math.min(60_000, LIVE_END_MS - t + 5);
-      timer = window.setTimeout(tick, delay);
+      if (t >= endMs) return;
+      // Chaque live commence 2027 et s'arrête à une minute ronde : tout change en même temps.
+      const step = t < NEW_YEAR_MS ? 1000 : 60_000;
+      timer = window.setTimeout(tick, step - (t % step) + 5);
     };
     // Au réveil de l'ordinateur ou au retour sur l'onglet, on se recale tout de
     // suite au lieu d'attendre la fin d'un délai qui peut aller jusqu'à une minute.
@@ -106,7 +106,7 @@ export function useNow(): number | null {
       window.clearTimeout(timer);
       document.removeEventListener("visibilitychange", onVisible);
     };
-  }, []);
+  }, [endMs]);
 
   return now;
 }
