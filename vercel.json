@@ -135,7 +135,13 @@
     },
     {
       "source": "/live",
-      "destination": "https://www.youtube.com/watch?v=eN_d-M0wNxM",
+      "has": [{ "type": "header", "key": "accept-language", "value": "[Ff][Rr].*" }],
+      "destination": "/fr/compte-a-rebours-2027",
+      "permanent": false
+    },
+    {
+      "source": "/live",
+      "destination": "/en/compte-a-rebours-2027",
       "permanent": false
     },
     {
