@@ -63,14 +63,17 @@ describe("trailing slashes", () => {
 });
 
 describe("live shortcut", () => {
-  it("sends /live to the channel's current stream with a temporary redirect", () => {
+  it("sends /live to the Swiss countdown stream with a temporary redirect", () => {
+    // The video itself, not the channel's /live page: once several streams run
+    // at the same time, YouTube picks which one that page shows. Same id as
+    // VIDEO_ID in live-countdown.tsx.
     // Temporary on purpose: browsers cache a permanent redirect for good, and
     // this address stops making sense once the 2027 countdown is over.
     expect(
       vercelConfig.redirects.find((redirect) => redirect.source === "/live")
     ).toEqual({
       source: "/live",
-      destination: "https://www.youtube.com/channel/UCzykIeB6l_yMNhN_C65WzBg/live",
+      destination: "https://www.youtube.com/watch?v=eN_d-M0wNxM",
       permanent: false,
     });
   });
