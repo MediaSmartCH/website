@@ -20,6 +20,7 @@ import {
   resolveLocalizedField,
   truncateText,
 } from "@features/it-services/lib/portfolio-helpers";
+import { SWISS_LIVE, watchUrl } from "@features/live-2027/lib/lives";
 
 export const SITE_NAME = "MediaSmart";
 export const SITE_URL = "https://mediasmart.ch";
@@ -46,6 +47,7 @@ type RouteSeoKey =
   | "agency-valais"
   | "work"
   | "case-study"
+  | "live-2027"
   | "not-found";
 
 type RouteSeoDefinition = {
@@ -63,6 +65,8 @@ type RouteSeoDefinition = {
   faqKeys?: string[];
   /** Dictionary section the keys live in. Defaults to `it`. */
   faqSection?: string;
+  /** The New Year stream, as this page presents it. Temporary: see `buildLiveVideo`. */
+  liveVideo?: { name: string; description: string };
 };
 
 type StructuredDataNode = Record<string, unknown>;
@@ -187,9 +191,50 @@ const buildBreadcrumbList = (
   ],
 });
 
+/**
+ * The Swiss New Year stream, for the one page that shows it.
+ *
+ * `publication` carries the three properties Google asks for before it treats a
+ * video as a live broadcast. The dates are the stream's own, not the page's.
+ *
+ * Temporary: the list of what goes with it after 1 January 2027 is at the top of
+ * features/home/components/live-countdown.tsx.
+ */
+const buildLiveVideo = (
+  canonicalUrl: string,
+  video: NonNullable<RouteSeoDefinition["liveVideo"]>
+): StructuredDataNode => ({
+  "@type": "VideoObject",
+  "@id": `${canonicalUrl}#video`,
+  name: video.name,
+  description: video.description,
+  // The second one is there for every video; the first needs an HD thumbnail.
+  thumbnailUrl: ["maxresdefault", "hqdefault"].map(
+    (size) => `https://i.ytimg.com/vi/${SWISS_LIVE.videoId}/${size}.jpg`
+  ),
+  uploadDate: SWISS_LIVE.publishedDate,
+  embedUrl: `https://www.youtube.com/embed/${SWISS_LIVE.videoId}`,
+  sameAs: watchUrl(SWISS_LIVE.videoId),
+  // The words on screen are French whichever page describes them.
+  inLanguage: "fr",
+  creator: {
+    "@id": `${SITE_URL}/#organization`,
+  },
+  mainEntityOfPage: {
+    "@id": `${canonicalUrl}#webpage`,
+  },
+  publication: {
+    "@type": "BroadcastEvent",
+    isLiveBroadcast: true,
+    startDate: SWISS_LIVE.startDate,
+    endDate: SWISS_LIVE.endDate,
+  },
+});
+
 // Builds the JSON-LD @graph array for a given page.
 // Always includes Organization, WebSite, and WebPage nodes.
 // A Service node is added for pages that define a serviceType.
+// A VideoObject node is added for the page that defines a liveVideo.
 // A BreadcrumbList node is added for all pages except the homepage.
 const buildStructuredData = (
   language: AppLanguage,
@@ -301,6 +346,10 @@ const buildStructuredData = (
       seo.faqSection ?? "it"
     );
     if (faq) graph.push(faq);
+  }
+
+  if (seo.liveVideo) {
+    graph.push(buildLiveVideo(canonicalUrl, seo.liveVideo));
   }
 
   if (canonicalUrl !== `${SITE_URL}${buildLocalizedPath(language, "/")}`) {

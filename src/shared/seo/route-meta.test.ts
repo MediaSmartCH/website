@@ -9,6 +9,8 @@
 
 import { describe, expect, it } from "vitest";
 
+import { LIVE_END_MS, LIVE_PAGE_PATH, SWISS_LIVE } from "@features/live-2027/lib/lives";
+
 import { AREAS_SERVED, OFFICE_ADDRESS, SOCIAL_LINKS } from "@shared/constants/contact";
 import { registerLocale } from "@shared/i18n/registry";
 import * as frMessages from "@shared/i18n/fr";
@@ -76,6 +78,37 @@ describe("faq node", () => {
   it("is absent from pages with no FAQ", () => {
     expect(nodeOf("/fr/terms", "FAQPage")).toBeUndefined();
     expect(nodeOf("/fr/projects", "FAQPage")).toBeUndefined();
+  });
+});
+
+// Temporary, goes with the New Year page: see the list at the top of
+// features/home/components/live-countdown.tsx.
+describe("live video node", () => {
+  it.each(["fr", "en"] as const)("announces the Swiss stream as a live broadcast in %s", (language) => {
+    const { structuredData } = resolveRouteSeo(`/${language}${LIVE_PAGE_PATH}`, language);
+    const graph = structuredData?.["@graph"] as Record<string, unknown>[];
+    const video = graph.find((node) => node["@type"] === "VideoObject");
+
+    // name, thumbnailUrl and uploadDate are the three Google requires; the
+    // three of the BroadcastEvent are what makes it a live one.
+    expect(video).toMatchObject({
+      name: expect.stringContaining("2027"),
+      thumbnailUrl: expect.arrayContaining([expect.stringContaining(SWISS_LIVE.videoId)]),
+      uploadDate: SWISS_LIVE.publishedDate,
+      embedUrl: expect.stringContaining(SWISS_LIVE.videoId),
+      publication: {
+        "@type": "BroadcastEvent",
+        isLiveBroadcast: true,
+        startDate: SWISS_LIVE.startDate,
+        endDate: SWISS_LIVE.endDate,
+      },
+    });
+    expect(Date.parse(SWISS_LIVE.endDate)).toBe(LIVE_END_MS);
+  });
+
+  it("is on no other page, the homepage included", () => {
+    expect(nodeOf("/fr", "VideoObject")).toBeUndefined();
+    expect(nodeOf("/fr/projects", "VideoObject")).toBeUndefined();
   });
 });
 

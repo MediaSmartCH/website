@@ -287,6 +287,38 @@ const home = {
     liveNewTab: "(nouvel onglet)",
     livePrivacy: "Le lecteur YouTube ne se charge qu'au clic.",
     liveChatHint: "Pour écrire dans le chat, ouvrez le direct sur YouTube.",
-    livePlayerTitle: "Compte à rebours 2027 en direct sur YouTube"
+    livePlayerTitle: "Compte à rebours 2027 en direct sur YouTube",
+    livePageLink: "Le compte à rebours 2027 par fuseau",
+
+    // La page /compte-a-rebours-2027 (features/live-2027/), temporaire elle aussi.
+    livePageTitle: "Compte à rebours Nouvel An <span>2027</span>",
+    livePageTitleZone: "heure suisse et française (GMT+1)",
+    livePageDescription:
+        "Le temps qu'il reste avant minuit à Genève, Paris et Bruxelles, en direct sur YouTube. Le live tourne jour et nuit, en musique, jusqu'au 1er janvier à 20 h.",
+    livePageListTitle: "Le compte à rebours 2027, fuseau par fuseau",
+    livePageListDescription:
+        "Dix lives, de Sydney à Los Angeles, chacun dans la langue de sa ville. Voici quand minuit y sonne, à l'heure suisse et française.",
+    livePageColumnPlace: "Live",
+    livePageColumnMidnight: "Minuit, heure suisse",
+    livePageColumnLink: "Lien",
+    livePageEve: "31 décembre",
+    livePageNewYearDay: "1er janvier",
+    livePageAlready: "Déjà 2027",
+    livePageOver: "Terminé",
+    livePageWatch: "Voir le live",
+    livePagePlaces: {
+        sydney: "Sydney",
+        tokyo: "Tokyo",
+        mumbai: "Mumbai",
+        dubai: "Dubaï",
+        switzerland: "Suisse et France",
+        london: "Londres",
+        rio: "Rio de Janeiro",
+        newYork: "New York",
+        mexico: "Mexico",
+        losAngeles: "Los Angeles"
+    },
+    livePageZoneNote:
+        "Le live suisse convient partout où il est GMT+1 (aussi écrit UTC+1 ou CET) le 31 décembre : en Suisse, en France métropolitaine, en Belgique, au Luxembourg, en Allemagne, en Autriche, en Italie, en Espagne continentale, en Algérie, en Tunisie et au Maroc."
 };
 export default home;

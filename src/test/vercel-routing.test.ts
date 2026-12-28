@@ -12,6 +12,8 @@
 
 import { describe, expect, it } from "vitest";
 
+import { SWISS_LIVE, watchUrl } from "@features/live-2027/lib/lives";
+
 import seoData from "@shared/seo/route-seo-data.json";
 import vercelConfig from "../../vercel.json";
 
@@ -65,15 +67,15 @@ describe("trailing slashes", () => {
 describe("live shortcut", () => {
   it("sends /live to the Swiss countdown stream with a temporary redirect", () => {
     // The video itself, not the channel's /live page: once several streams run
-    // at the same time, YouTube picks which one that page shows. Same id as
-    // VIDEO_ID in live-countdown.tsx.
+    // at the same time, YouTube picks which one that page shows. Same id as the
+    // player's, in features/live-2027/lib/lives.ts.
     // Temporary on purpose: browsers cache a permanent redirect for good, and
     // this address stops making sense once the 2027 countdown is over.
     expect(
       vercelConfig.redirects.find((redirect) => redirect.source === "/live")
     ).toEqual({
       source: "/live",
-      destination: "https://www.youtube.com/watch?v=eN_d-M0wNxM",
+      destination: watchUrl(SWISS_LIVE.videoId),
       permanent: false,
     });
   });

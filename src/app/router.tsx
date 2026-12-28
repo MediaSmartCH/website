@@ -48,6 +48,7 @@ const SuisseRomandePage = lazy(withChunkRecovery(() => import("@features/agency/
 const ValaisPage = lazy(withChunkRecovery(() => import("@features/agency/valais-page")));
 const WorkIndexPage = lazy(withChunkRecovery(() => import("@features/work/work-index-page")));
 const WorkDetailPage = lazy(withChunkRecovery(() => import("@features/work/work-detail-page")));
+const Live2027Page = lazy(withChunkRecovery(() => import("@features/live-2027/live-2027-page")));
 
 // Wraps a page node in an ErrorBoundary and a Suspense with a full-page loader fallback.
 const Wrap = (node: React.ReactNode) => (
@@ -113,6 +114,10 @@ const routes: RouteObject[] = [
              200 sur une adresse qui n'existe pas. */
           { path: "projects", element: Wrap(<WorkIndexPage />) },
           { path: "projects/:slug", element: Wrap(<WorkDetailPage />) },
+          /* Temporaire : le compte à rebours du Nouvel An 2027, à retirer en
+             janvier (liste complète en tête de
+             features/home/components/live-countdown.tsx). */
+          { path: "compte-a-rebours-2027", element: Wrap(<Live2027Page />) },
           /* VIDÉO DÉSACTIVÉ — NE PAS SUPPRIMER
              La page vidéo n'est plus rendue : l'URL renvoie vers l'accueil.
              Vercel répond déjà une 301 (voir "redirects" dans vercel.json), mais

@@ -182,6 +182,14 @@
       "destination": "/generated-pages/fr-projects-soclean4u.html"
     },
     {
+      "source": "/fr/compte-a-rebours-2027",
+      "destination": "/generated-pages/fr-compte-a-rebours-2027.html"
+    },
+    {
+      "source": "/en/compte-a-rebours-2027",
+      "destination": "/generated-pages/en-compte-a-rebours-2027.html"
+    },
+    {
       "source": "/en/web-agency-switzerland",
       "destination": "/generated-pages/en-web-agency-switzerland.html"
     },

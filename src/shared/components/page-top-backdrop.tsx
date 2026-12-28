@@ -21,6 +21,9 @@ const BACKDROP_HEIGHTS: Record<string, string> = {
   "/web-agency-valais": "h-[900px] md:h-[1040px] lg:h-[1160px] xl:h-[1240px]",
   // Text-only openings, like the legal pages: the visuals start lower down.
   "/projects": "h-[760px] md:h-[860px] lg:h-[960px] xl:h-[1080px] 2xl:h-[1180px]",
+  // Temporary (see features/live-2027/). The homepage's proportions, so the wave
+  // breaks below the countdown tiles.
+  "/compte-a-rebours-2027": "h-[900px] md:h-[1040px] lg:h-[1160px] xl:h-[1260px]",
 };
 
 /**

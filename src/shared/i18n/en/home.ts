@@ -281,6 +281,38 @@ const home = {
     liveNewTab: "(new tab)",
     livePrivacy: "The YouTube player only loads when you click.",
     liveChatHint: "To write in the chat, open the stream on YouTube.",
-    livePlayerTitle: "2027 countdown live on YouTube"
+    livePlayerTitle: "2027 countdown live on YouTube",
+    livePageLink: "2027 countdown by time zone",
+
+    // The /compte-a-rebours-2027 page (features/live-2027/), temporary as well.
+    livePageTitle: "New Year countdown <span>2027</span>",
+    livePageTitleZone: "Swiss and French time (GMT+1)",
+    livePageDescription:
+        "The time left before midnight in Geneva, Paris and Brussels, live on YouTube. The stream runs day and night, with music, until 8 pm on 1 January.",
+    livePageListTitle: "The 2027 countdown, one time zone at a time",
+    livePageListDescription:
+        "Ten live streams, from Sydney to Los Angeles, each in the language of its city. Here is when midnight strikes there, in Swiss and French time.",
+    livePageColumnPlace: "Live stream",
+    livePageColumnMidnight: "Midnight, Swiss time",
+    livePageColumnLink: "Link",
+    livePageEve: "31 December",
+    livePageNewYearDay: "1 January",
+    livePageAlready: "Already 2027",
+    livePageOver: "Ended",
+    livePageWatch: "Watch live",
+    livePagePlaces: {
+        sydney: "Sydney",
+        tokyo: "Tokyo",
+        mumbai: "Mumbai",
+        dubai: "Dubai",
+        switzerland: "Switzerland and France",
+        london: "London",
+        rio: "Rio de Janeiro",
+        newYork: "New York",
+        mexico: "Mexico City",
+        losAngeles: "Los Angeles"
+    },
+    livePageZoneNote:
+        "The Swiss stream is right wherever it is GMT+1 (also written UTC+1 or CET) on 31 December: Switzerland, mainland France, Belgium, Luxembourg, Germany, Austria, Italy, mainland Spain, Algeria, Tunisia and Morocco."
 };
 export default home;

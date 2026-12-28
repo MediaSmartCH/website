@@ -32,6 +32,7 @@
     "/web-agency-switzerland": "agency-romandie",
     "/web-agency-valais": "agency-valais",
     "/projects": "work",
+    "/compte-a-rebours-2027": "live-2027",
     "/privacy-policy": "privacy-policy",
     "/legal-notice": "legal-notice",
     "/terms": "terms",
@@ -131,6 +132,17 @@
         "description": "{description}",
         "robots": "index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1",
         "shareImageAlt": "MediaSmart - réalisation {project}"
+      },
+      "live-2027": {
+        "pageName": "Compte à rebours Nouvel An 2027",
+        "title": "Compte à rebours Nouvel An 2027 en direct (GMT+1) | MediaSmart",
+        "description": "Compte à rebours 2027 en direct, à l'heure suisse et française (GMT+1), jour et nuit et en musique. Et neuf autres lives, de Sydney à Los Angeles.",
+        "robots": "index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1",
+        "shareImageAlt": "MediaSmart - compte à rebours Nouvel An 2027",
+        "liveVideo": {
+          "name": "Compte à rebours Nouvel An 2027 en direct, à l'heure suisse et française (GMT+1)",
+          "description": "Le compte à rebours du Nouvel An 2027 en direct depuis la Suisse, jour et nuit et en musique, jusqu'au 1er janvier 2027 à 20 h."
+        }
       },
       "not-found": {
         "pageName": "Page introuvable",
@@ -233,6 +245,17 @@
         "description": "{description}",
         "robots": "index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1",
         "shareImageAlt": "MediaSmart - {project} project"
+      },
+      "live-2027": {
+        "pageName": "New Year Countdown 2027",
+        "title": "New Year Countdown 2027 Live (GMT+1) | MediaSmart",
+        "description": "New Year countdown 2027 live, in Swiss and French time (GMT+1), day and night with music. Plus nine more live streams, from Sydney to Los Angeles.",
+        "robots": "index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1",
+        "shareImageAlt": "MediaSmart - New Year countdown 2027",
+        "liveVideo": {
+          "name": "New Year Countdown 2027 live, Central European Time (CET, GMT+1)",
+          "description": "The 2027 New Year countdown live from Switzerland, day and night with music, until 8 pm on 1 January 2027."
+        }
       },
       "not-found": {
         "pageName": "Page not found",
