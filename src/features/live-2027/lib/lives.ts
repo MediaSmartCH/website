@@ -39,34 +39,31 @@ export type Live = {
   endMs: number;
 };
 
-/** Hors de Suisse, chaque live s'arrête deux heures après son minuit. */
-const abroad = (key: string, gmt: string, midnightMs: number, videoId: string): Live => ({
+/** Chaque live s'arrête comme le suisse : le 1er janvier à 20 h, à l'heure de sa ville. */
+const liveIn = (key: string, gmt: string, midnightMs: number, videoId: string): Live => ({
   key,
   gmt,
   videoId,
   midnightMs,
-  endMs: midnightMs + 2 * 60 * 60 * 1000,
+  endMs: midnightMs + 20 * 60 * 60 * 1000,
 });
 
 /** Dans l'ordre où minuit sonne. */
 export const LIVES: Live[] = [
-  abroad("sydney", "GMT+11", Date.UTC(2026, 11, 31, 13), "kS4VSQf3Wmg"),
-  abroad("tokyo", "GMT+9", Date.UTC(2026, 11, 31, 15), "Jdxoji1zAwY"),
-  abroad("mumbai", "GMT+5:30", Date.UTC(2026, 11, 31, 18, 30), "ft4MpyqZRIo"),
-  abroad("dubai", "GMT+4", Date.UTC(2026, 11, 31, 20), "3nc88oc-nUY"),
-  {
-    key: "switzerland",
-    gmt: "GMT+1",
-    videoId: SWISS_LIVE.videoId,
-    midnightMs: NEW_YEAR_MS,
-    endMs: LIVE_END_MS,
-  },
-  abroad("london", "GMT", Date.UTC(2027, 0, 1, 0), "jJYmmpdQKlQ"),
-  abroad("rio", "GMT-3", Date.UTC(2027, 0, 1, 3), "yHW8uavabj4"),
-  abroad("newYork", "GMT-5", Date.UTC(2027, 0, 1, 5), "FFVaaahOKgY"),
-  abroad("mexico", "GMT-6", Date.UTC(2027, 0, 1, 6), "dqx6tg9J9X4"),
-  abroad("losAngeles", "GMT-8", Date.UTC(2027, 0, 1, 8), "pLGA40LmLYQ"),
+  liveIn("sydney", "GMT+11", Date.UTC(2026, 11, 31, 13), "kS4VSQf3Wmg"),
+  liveIn("tokyo", "GMT+9", Date.UTC(2026, 11, 31, 15), "Jdxoji1zAwY"),
+  liveIn("mumbai", "GMT+5:30", Date.UTC(2026, 11, 31, 18, 30), "ft4MpyqZRIo"),
+  liveIn("dubai", "GMT+4", Date.UTC(2026, 11, 31, 20), "3nc88oc-nUY"),
+  liveIn("switzerland", "GMT+1", NEW_YEAR_MS, SWISS_LIVE.videoId),
+  liveIn("london", "GMT", Date.UTC(2027, 0, 1, 0), "jJYmmpdQKlQ"),
+  liveIn("rio", "GMT-3", Date.UTC(2027, 0, 1, 3), "yHW8uavabj4"),
+  liveIn("newYork", "GMT-5", Date.UTC(2027, 0, 1, 5), "FFVaaahOKgY"),
+  liveIn("mexico", "GMT-6", Date.UTC(2027, 0, 1, 6), "dqx6tg9J9X4"),
+  liveIn("losAngeles", "GMT-8", Date.UTC(2027, 0, 1, 8), "pLGA40LmLYQ"),
 ];
+
+/** Fin du dernier live, Los Angeles : le 2 janvier à 5 h, heure suisse. */
+export const LAST_END_MS = Math.max(...LIVES.map((live) => live.endMs));
 
 let swissClock: Intl.DateTimeFormat | undefined;
 
@@ -81,7 +78,7 @@ export function swissTime(ms: number): string {
   return swissClock.format(ms);
 }
 
-/** Où en est un live : avant son minuit, dans ses deux heures de fête, ou arrêté. */
+/** Où en est un live : avant son minuit, en 2027 jusqu'à 20 h chez lui, ou arrêté. */
 export function liveState(live: Live, now: number): "before" | "newYear" | "over" {
   if (now >= live.endMs) return "over";
   return now >= live.midnightMs ? "newYear" : "before";

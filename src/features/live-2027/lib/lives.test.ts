@@ -10,6 +10,7 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  LAST_END_MS,
   LIVE_END_MS,
   LIVES,
   liveState,
@@ -17,8 +18,6 @@ import {
   SWISS_LIVE,
   swissTime,
 } from "@features/live-2027/lib/lives";
-
-const HOUR_MS = 60 * 60 * 1000;
 
 const ZONES: Record<string, string> = {
   sydney: "Australia/Sydney",
@@ -76,22 +75,26 @@ describe("the ten streams", () => {
     expect(new Set(LIVES.map((live) => live.videoId)).size).toBe(10);
   });
 
-  it("stops them two hours after midnight, except the Swiss one", () => {
-    for (const live of LIVES) {
-      const expected = live.key === "switzerland" ? LIVE_END_MS : live.midnightMs + 2 * HOUR_MS;
+  it.each(LIVES)("stops at 8 pm on New Year's Day in $key", (live) => {
+    expect(localDateTime(live.endMs, ZONES[live.key])).toBe("01/01/2027, 20:00:00");
+    expect(liveState(live, live.midnightMs - 1)).toBe("before");
+    expect(liveState(live, live.midnightMs)).toBe("newYear");
+    expect(liveState(live, live.endMs - 1)).toBe("newYear");
+    expect(liveState(live, live.endMs)).toBe("over");
+  });
 
-      expect(live.endMs).toBe(expected);
-      expect(liveState(live, live.midnightMs - 1)).toBe("before");
-      expect(liveState(live, live.midnightMs)).toBe("newYear");
-      expect(liveState(live, live.endMs - 1)).toBe("newYear");
-      expect(liveState(live, live.endMs)).toBe("over");
-    }
+  it("ends with Los Angeles, at 5 am on 2 January in Switzerland", () => {
+    expect(localDateTime(LAST_END_MS, "Europe/Zurich")).toBe("02/01/2027, 05:00:00");
+    expect(LIVES.filter((live) => liveState(live, LAST_END_MS - 1) !== "over")).toEqual([
+      expect.objectContaining({ key: "losAngeles" }),
+    ]);
   });
 });
 
 describe("the Swiss stream", () => {
-  it("ends at the moment the page closes", () => {
+  it("ends at the moment its section closes", () => {
     expect(Date.parse(SWISS_LIVE.endDate)).toBe(LIVE_END_MS);
+    expect(LIVES.find((live) => live.key === "switzerland")?.endMs).toBe(LIVE_END_MS);
   });
 
   it("was running before it went public, and well before midnight", () => {

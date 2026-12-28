@@ -1,6 +1,7 @@
 /**
- * Walks the New Year page through its three states: counting down, new year,
- * over. It has to change by itself, on a night when nobody will be deploying.
+ * Walks the New Year page through its states: counting down, new year, the Swiss
+ * stream over, all of them over. It has to change by itself, on days when nobody
+ * will be deploying.
  */
 
 import { act, fireEvent, render, screen, within } from "@testing-library/react";
@@ -10,6 +11,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import LiveCountdown from "@features/home/components/live-countdown";
 import {
+  LAST_END_MS,
   LIVE_END_MS,
   LIVES,
   NEW_YEAR_MS,
@@ -135,9 +137,21 @@ describe.each(["fr", "en"] as const)("the 2027 countdown page in %s", (language)
     expect(screen.queryByRole("timer")).not.toBeInTheDocument();
   });
 
-  it("keeps nothing but the closing text once the Swiss stream is over", () => {
+  it("closes the Swiss stream alone, and keeps the list for the five still running", () => {
     show(<Live2027Page />, language, LIVE_END_MS - 1000);
-    expect(screen.getByRole("table")).toBeInTheDocument();
+    expect(youtubeLinks()).toHaveLength(7);
+
+    act(() => void vi.advanceTimersByTime(1100));
+
+    expect(screen.getByText(plain(text.liveDescriptionEnded))).toBeInTheDocument();
+    expect(screen.queryByRole("button")).not.toBeInTheDocument();
+    expect(youtubeLinks()).toEqual(LIVES.slice(-5).map((live) => watchUrl(live.videoId)));
+    expect(screen.getAllByText(text.livePageOver)).toHaveLength(5);
+  });
+
+  it("keeps nothing but the closing text once the last stream is over", () => {
+    show(<Live2027Page />, language, LAST_END_MS - 1000);
+    expect(youtubeLinks()).toHaveLength(1);
 
     act(() => void vi.advanceTimersByTime(1100));
 
@@ -181,13 +195,22 @@ describe.each(["fr", "en"] as const)("the 2027 countdown page in %s", (language)
 
 describe("a stream that has stopped", () => {
   it("loses its link and says so, while the later ones keep theirs", () => {
-    // 1.30 am in Switzerland: Dubai stopped at 11 pm, London has just turned.
-    show(<Live2027Page />, "fr", NEW_YEAR_MS + 1.5 * HOUR_MS);
+    // Half past noon in Switzerland: Sydney stopped at 10 am, Tokyo at noon.
+    show(<Live2027Page />, "fr", NEW_YEAR_MS + 12.5 * HOUR_MS);
 
     const table = within(screen.getByRole("table"));
-    expect(table.getAllByText(MESSAGES.fr.livePageOver)).toHaveLength(4);
-    expect(table.getAllByRole("link")).toHaveLength(6);
-    expect(table.getAllByText(MESSAGES.fr.livePageAlready)).toHaveLength(2);
+    expect(table.getAllByText(MESSAGES.fr.livePageOver)).toHaveLength(2);
+    expect(table.getAllByRole("link")).toHaveLength(8);
+    expect(table.getAllByText(MESSAGES.fr.livePageAlready)).toHaveLength(8);
+  });
+
+  it("is not there yet at midnight in Switzerland: all ten are still running", () => {
+    show(<Live2027Page />, "fr", NEW_YEAR_MS);
+
+    const table = within(screen.getByRole("table"));
+    expect(table.queryByText(MESSAGES.fr.livePageOver)).not.toBeInTheDocument();
+    expect(table.getAllByRole("link")).toHaveLength(10);
+    expect(table.getAllByText(MESSAGES.fr.livePageAlready)).toHaveLength(5);
   });
 });
 
