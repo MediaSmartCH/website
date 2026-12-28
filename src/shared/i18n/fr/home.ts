@@ -274,7 +274,7 @@ const home = {
         "MediaSmart le diffuse en continu sur YouTube jusqu'au 1er janvier à 20 h : de la musique, vos messages du chat affichés à l'écran et la fête à minuit, heure de Paris.",
     liveTitleAfter: "Bonne année <span>2027</span> !",
     liveDescriptionAfter:
-        "Le direct continue jusqu'à 20 h : rejoignez la fête et écrivez dans le chat, votre message s'affichera à l'écran.",
+        "Le direct continue jusqu'à 20 h : rejoignez la fête et écrivez dans le chat.",
     liveDescriptionEnded: "Le direct est terminé. Merci d'avoir fêté 2027 avec MediaSmart !",
     liveCountdownLabel: "2027 arrive dans",
     liveDays: "j",
@@ -318,7 +318,8 @@ const home = {
         mexico: "Mexico",
         losAngeles: "Los Angeles"
     },
+    // Sans le Maroc : il est revenu à GMT le 20 septembre 2026.
     livePageZoneNote:
-        "Le live suisse convient partout où il est GMT+1 (aussi écrit UTC+1 ou CET) le 31 décembre : en Suisse, en France métropolitaine, en Belgique, au Luxembourg, en Allemagne, en Autriche, en Italie, en Espagne continentale, en Algérie, en Tunisie et au Maroc."
+        "Le live suisse convient partout où il est GMT+1 (aussi écrit UTC+1 ou CET) le 31 décembre : en Suisse, en France métropolitaine, en Belgique, au Luxembourg, en Allemagne, en Autriche, en Italie, en Espagne continentale, en Algérie et en Tunisie."
 };
 export default home;

@@ -268,7 +268,7 @@ const home = {
         "MediaSmart is streaming it non-stop on YouTube until 8 pm on 1 January: music, your chat messages on screen and the party at midnight, Paris time.",
     liveTitleAfter: "Happy New Year <span>2027</span>!",
     liveDescriptionAfter:
-        "The stream goes on until 8 pm: join the party and write in the chat, your message will show up on screen.",
+        "The stream goes on until 8 pm: join the party and write in the chat.",
     liveDescriptionEnded: "The stream has ended. Thanks for celebrating 2027 with MediaSmart!",
     liveCountdownLabel: "2027 arrives in",
     liveDays: "d",
@@ -312,7 +312,8 @@ const home = {
         mexico: "Mexico City",
         losAngeles: "Los Angeles"
     },
+    // Without Morocco: it went back to GMT on 20 September 2026.
     livePageZoneNote:
-        "The Swiss stream is right wherever it is GMT+1 (also written UTC+1 or CET) on 31 December: Switzerland, mainland France, Belgium, Luxembourg, Germany, Austria, Italy, mainland Spain, Algeria, Tunisia and Morocco."
+        "The Swiss stream is right wherever it is GMT+1 (also written UTC+1 or CET) on 31 December: Switzerland, mainland France, Belgium, Luxembourg, Germany, Austria, Italy, mainland Spain, Algeria and Tunisia."
 };
 export default home;

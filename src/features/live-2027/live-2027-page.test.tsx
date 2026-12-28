@@ -35,6 +35,18 @@ registerLocale("en", enMessages as never);
 const HOUR_MS = 60 * 60 * 1000;
 const MESSAGES = { fr: frMessages.home, en: enMessages.home };
 
+/** The words under the tiles: in French zero is singular, in English it is not. */
+const TILE_WORDS = {
+  fr: {
+    ones: ["jour", "heure", "minute", "seconde"],
+    zeros: ["jour", "heure", "minute", "secondes"],
+  },
+  en: {
+    ones: ["day", "hour", "minute", "second"],
+    zeros: ["days", "hours", "minutes", "seconds"],
+  },
+};
+
 /** A translation as the queries read it: no markup, no non-breaking spaces. */
 const plain = (html: string) =>
   (new DOMParser().parseFromString(html, "text/html").body.textContent ?? "").replace(/\s+/g, " ");
@@ -52,6 +64,9 @@ function show(node: React.ReactNode, language: AppLanguage, now: number) {
     </Provider>
   );
 }
+
+const tileWords = (container: HTMLElement) =>
+  [...container.querySelectorAll(".launch-countdown-label")].map((label) => label.textContent);
 
 const youtubeLinks = () =>
   screen
@@ -92,6 +107,20 @@ describe.each(["fr", "en"] as const)("the 2027 countdown page in %s", (language)
     }
   });
 
+  it("agrees the words under the tiles with their numbers", () => {
+    // One day, one hour, one minute and one second to go.
+    const { container } = show(
+      <Live2027Page />,
+      language,
+      NEW_YEAR_MS - (25 * HOUR_MS + 61 * 1000)
+    );
+    expect(tileWords(container)).toEqual(TILE_WORDS[language].ones);
+
+    vi.setSystemTime(NEW_YEAR_MS - 3000);
+    act(() => void vi.advanceTimersByTime(1100));
+    expect(tileWords(container)).toEqual(TILE_WORDS[language].zeros);
+  });
+
   it("turns to the new year at midnight without a reload", () => {
     show(<Live2027Page />, language, NEW_YEAR_MS - 1000);
     expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(
@@ -117,6 +146,36 @@ describe.each(["fr", "en"] as const)("the 2027 countdown page in %s", (language)
     expect(screen.queryByRole("table")).not.toBeInTheDocument();
     expect(screen.queryByRole("link")).not.toBeInTheDocument();
     expect(screen.queryByRole("button")).not.toBeInTheDocument();
+    // Nobody was on the button: the focus is not to be moved either.
+    expect(document.body).toHaveFocus();
+  });
+
+  it("takes the button away from someone who had closed the player, not the focus", () => {
+    show(<Live2027Page />, language, LIVE_END_MS - 1000);
+    fireEvent.click(screen.getByRole("button", { name: text.livePlay }));
+    fireEvent.click(screen.getByRole("button", { name: text.liveClose }));
+    screen.getByRole("button", { name: text.livePlay }).focus();
+
+    act(() => void vi.advanceTimersByTime(1100));
+
+    expect(screen.queryByRole("button")).not.toBeInTheDocument();
+    expect(screen.getByText(plain(text.liveDescriptionEnded))).toHaveFocus();
+  });
+
+  it("leaves an open player in place at the end, until it is closed", () => {
+    const { container } = show(<Live2027Page />, language, LIVE_END_MS - 1000);
+    fireEvent.click(screen.getByRole("button", { name: text.livePlay }));
+
+    act(() => void vi.advanceTimersByTime(1100));
+
+    expect(container.querySelector("iframe")).not.toBeNull();
+    const close = screen.getByRole("button", { name: text.liveClose });
+    close.focus();
+    fireEvent.click(close);
+
+    expect(container.querySelector("iframe")).toBeNull();
+    expect(screen.queryByRole("button")).not.toBeInTheDocument();
+    expect(screen.getByText(plain(text.liveDescriptionEnded))).toHaveFocus();
   });
 });
 
@@ -159,5 +218,16 @@ describe("the live section of the homepage", () => {
   it("goes away once the Swiss stream is over", () => {
     const { container } = show(<LiveCountdown />, "fr", LIVE_END_MS);
     expect(container).toBeEmptyDOMElement();
+  });
+
+  it("stays under the cursor of someone who has used the player", () => {
+    show(<LiveCountdown />, "fr", LIVE_END_MS - 1000);
+    fireEvent.click(screen.getByRole("button", { name: MESSAGES.fr.livePlay }));
+    fireEvent.click(screen.getByRole("button", { name: MESSAGES.fr.liveClose }));
+    screen.getByRole("button", { name: MESSAGES.fr.livePlay }).focus();
+
+    act(() => void vi.advanceTimersByTime(1100));
+
+    expect(screen.getByRole("button", { name: MESSAGES.fr.livePlay })).toHaveFocus();
   });
 });
