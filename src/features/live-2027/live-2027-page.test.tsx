@@ -36,7 +36,8 @@ const HOUR_MS = 60 * 60 * 1000;
 const MESSAGES = { fr: frMessages.home, en: enMessages.home };
 
 /** A translation as the queries read it: no markup, no non-breaking spaces. */
-const plain = (html: string) => html.replace(/<[^>]+>/g, "").replace(/\s+/g, " ");
+const plain = (html: string) =>
+  (new DOMParser().parseFromString(html, "text/html").body.textContent ?? "").replace(/\s+/g, " ");
 
 function show(node: React.ReactNode, language: AppLanguage, now: number) {
   vi.setSystemTime(now);
