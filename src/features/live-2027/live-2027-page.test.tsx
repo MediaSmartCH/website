@@ -1,0 +1,162 @@
+/**
+ * Walks the New Year page through its three states: counting down, new year,
+ * over. It has to change by itself, on a night when nobody will be deploying.
+ */
+
+import { act, fireEvent, render, screen, within } from "@testing-library/react";
+import { Provider } from "react-redux";
+import { MemoryRouter, Route, Routes } from "react-router-dom";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+
+import LiveCountdown from "@features/home/components/live-countdown";
+import {
+  LIVE_END_MS,
+  LIVES,
+  NEW_YEAR_MS,
+  SWISS_LIVE,
+  watchUrl,
+} from "@features/live-2027/lib/lives";
+import Live2027Page from "@features/live-2027/live-2027-page";
+
+import type { AppLanguage } from "@shared/config/languages";
+import * as enMessages from "@shared/i18n/en";
+import * as frMessages from "@shared/i18n/fr";
+import { registerLocale } from "@shared/i18n/registry";
+
+import { setLanguage } from "@store/slices/common/languageSlice";
+import { store } from "@store/store";
+
+// Not what is tested here, and by far the heaviest thing on the page.
+vi.mock("@features/contact/components/deferred-contact", () => ({ default: () => null }));
+
+registerLocale("fr", frMessages as never);
+registerLocale("en", enMessages as never);
+
+const HOUR_MS = 60 * 60 * 1000;
+const MESSAGES = { fr: frMessages.home, en: enMessages.home };
+
+/** A translation as the queries read it: no markup, no non-breaking spaces. */
+const plain = (html: string) => html.replace(/<[^>]+>/g, "").replace(/\s+/g, " ");
+
+function show(node: React.ReactNode, language: AppLanguage, now: number) {
+  vi.setSystemTime(now);
+  store.dispatch(setLanguage(language));
+  return render(
+    <Provider store={store}>
+      <MemoryRouter initialEntries={[`/${language}`]}>
+        <Routes>
+          <Route path="/:lang/*" element={node} />
+        </Routes>
+      </MemoryRouter>
+    </Provider>
+  );
+}
+
+const youtubeLinks = () =>
+  screen
+    .getAllByRole("link")
+    .map((link) => link.getAttribute("href") ?? "")
+    .filter((href) => href.startsWith("https://www.youtube.com/"));
+
+beforeEach(() => {
+  vi.useFakeTimers();
+  // jsdom has no layout, hence no scrolling.
+  Element.prototype.scrollIntoView = vi.fn();
+});
+
+afterEach(() => {
+  vi.useRealTimers();
+});
+
+describe.each(["fr", "en"] as const)("the 2027 countdown page in %s", (language) => {
+  const text = MESSAGES[language];
+
+  it("opens on the countdown and links to all ten streams", () => {
+    show(<Live2027Page />, language, NEW_YEAR_MS - 3 * 24 * HOUR_MS);
+
+    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(
+      plain(text.livePageTitle)
+    );
+    expect(screen.getByRole("timer")).toBeInTheDocument();
+
+    const table = within(screen.getByRole("table"));
+    for (const live of LIVES) {
+      const place = text.livePagePlaces[live.key as keyof typeof text.livePagePlaces];
+      const row = within(table.getByRole("rowheader", { name: `${place} ${live.gmt}` }).closest("tr")!);
+
+      expect(row.getByRole("link")).toHaveAttribute("href", watchUrl(live.videoId));
+      expect(row.getByRole("link")).toHaveAccessibleName(
+        `${text.livePageWatch} ${place} ${text.liveNewTab}`
+      );
+    }
+  });
+
+  it("turns to the new year at midnight without a reload", () => {
+    show(<Live2027Page />, language, NEW_YEAR_MS - 1000);
+    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(
+      plain(text.livePageTitle)
+    );
+
+    act(() => void vi.advanceTimersByTime(1100));
+
+    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(
+      plain(text.liveTitleAfter)
+    );
+    expect(screen.queryByRole("timer")).not.toBeInTheDocument();
+  });
+
+  it("keeps nothing but the closing text once the Swiss stream is over", () => {
+    show(<Live2027Page />, language, LIVE_END_MS - 1000);
+    expect(screen.getByRole("table")).toBeInTheDocument();
+
+    act(() => void vi.advanceTimersByTime(1100));
+
+    expect(screen.getByRole("heading", { level: 1 })).toBeInTheDocument();
+    expect(screen.getByText(plain(text.liveDescriptionEnded))).toBeInTheDocument();
+    expect(screen.queryByRole("table")).not.toBeInTheDocument();
+    expect(screen.queryByRole("link")).not.toBeInTheDocument();
+    expect(screen.queryByRole("button")).not.toBeInTheDocument();
+  });
+});
+
+describe("a stream that has stopped", () => {
+  it("loses its link and says so, while the later ones keep theirs", () => {
+    // 1.30 am in Switzerland: Dubai stopped at 11 pm, London has just turned.
+    show(<Live2027Page />, "fr", NEW_YEAR_MS + 1.5 * HOUR_MS);
+
+    const table = within(screen.getByRole("table"));
+    expect(table.getAllByText(MESSAGES.fr.livePageOver)).toHaveLength(4);
+    expect(table.getAllByRole("link")).toHaveLength(6);
+    expect(table.getAllByText(MESSAGES.fr.livePageAlready)).toHaveLength(2);
+  });
+});
+
+describe("the player", () => {
+  it("asks nothing of YouTube until it is opened", () => {
+    const { container } = show(<Live2027Page />, "fr", NEW_YEAR_MS - HOUR_MS);
+    expect(container.querySelector("iframe, img")).toBeNull();
+
+    fireEvent.click(screen.getByRole("button", { name: MESSAGES.fr.livePlay }));
+
+    expect(container.querySelector("iframe")?.getAttribute("src")).toContain(
+      `https://www.youtube-nocookie.com/embed/${SWISS_LIVE.videoId}`
+    );
+  });
+});
+
+describe("the live section of the homepage", () => {
+  it.each(["fr", "en"] as const)("leads to the page in %s", (language) => {
+    show(<LiveCountdown />, language, NEW_YEAR_MS - HOUR_MS);
+
+    expect(screen.queryByRole("heading", { level: 1 })).not.toBeInTheDocument();
+    expect(
+      screen.getByRole("link", { name: MESSAGES[language].livePageLink })
+    ).toHaveAttribute("href", `/${language}/compte-a-rebours-2027`);
+    expect(youtubeLinks()).toEqual([watchUrl(SWISS_LIVE.videoId)]);
+  });
+
+  it("goes away once the Swiss stream is over", () => {
+    const { container } = show(<LiveCountdown />, "fr", LIVE_END_MS);
+    expect(container).toBeEmptyDOMElement();
+  });
+});

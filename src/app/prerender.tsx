@@ -47,6 +47,8 @@ import SuisseRomandePage from "@features/agency/suisse-romande-page";
 import ValaisPage from "@features/agency/valais-page";
 import WorkIndexPage from "@features/work/work-index-page";
 import WorkDetailPage from "@features/work/work-detail-page";
+import Live2027Page from "@features/live-2027/live-2027-page";
+import { LIVE_PAGE_PATH } from "@features/live-2027/lib/lives";
 import { caseStudyPath, CASE_STUDY_SLUGS, WORK_BASE_PATH } from "@features/work/lib/work-routes";
 
 import { store } from "@store/store";
@@ -75,6 +77,7 @@ const PAGE_BY_PATH: Record<string, React.ComponentType> = {
   "/web-agency-switzerland": SuisseRomandePage,
   "/web-agency-valais": ValaisPage,
   [WORK_BASE_PATH]: WorkIndexPage,
+  [LIVE_PAGE_PATH]: Live2027Page,
   "/privacy-policy": PrivacyPolicyPage,
   "/legal-notice": LegalNoticePage,
   "/terms": TermsPage,
@@ -106,6 +109,7 @@ export const PAGE_MODULE_BY_PATH: Record<string, string> = {
   "/web-agency-switzerland": "src/features/agency/suisse-romande-page.tsx",
   "/web-agency-valais": "src/features/agency/valais-page.tsx",
   [WORK_BASE_PATH]: "src/features/work/work-index-page.tsx",
+  [LIVE_PAGE_PATH]: "src/features/live-2027/live-2027-page.tsx",
   "/privacy-policy": "src/features/privacy-policy/privacy-policy-page.tsx",
   "/legal-notice": "src/features/legal/legal-notice-page.tsx",
   "/terms": "src/features/legal/terms-page.tsx",
