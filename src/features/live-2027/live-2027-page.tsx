@@ -5,7 +5,8 @@
  * mêmes tuiles, le même lecteur chargé au clic. Dessous, les dix lives avec
  * l'heure suisse de leur minuit. Le 1er janvier à 20 h, le direct suisse laisse
  * son texte de fin ; la liste reste tant qu'un autre live tourne, donc jusqu'au
- * 2 janvier à 5 h.
+ * 2 janvier à 5 h. La vidéo de remerciements et l'abonnement à la chaîne prennent
+ * alors sa place : mediasmart.ch/live, écrit sous toutes les vidéos, mène ici.
  *
  * La même adresse sert aux deux langues, comme pour toutes les pages du site :
  * routeKeyByPath, les hreflang et le sélecteur de langue ne changent que le
@@ -20,6 +21,7 @@ import { ExternalLink } from "lucide-react";
 
 import Contact from "@features/contact/components/deferred-contact";
 import LiveCountdown, { useNow } from "@features/home/components/live-countdown";
+import ThanksFilm from "@features/live-2027/components/thanks-film";
 import {
   LAST_END_MS,
   LIVES,
@@ -139,6 +141,7 @@ export default function Live2027Page() {
     <>
       <LiveCountdown page />
       <LivesTable />
+      <ThanksFilm />
       <Contact />
     </>
   );

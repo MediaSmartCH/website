@@ -312,6 +312,16 @@ const home = {
         mexico: "Mexico City",
         losAngeles: "Los Angeles"
     },
+    // The thank-you video, in place of the list once every stream is over.
+    liveFilmTitle: "Which midnight <span>won</span>?",
+    liveFilmDescription:
+        "Ten live countdowns, from Sydney to Los Angeles. How many of you were there at each midnight? Our thank-you video reveals the ranking, from last place to first.",
+    liveFilmPlay: "Watch the video (1:27)",
+    liveFilmOpen: "Watch the video on YouTube",
+    liveFilmPlayerTitle: "Which midnight won? The thank-you video, on YouTube",
+    liveFilmSubscribe: "Subscribe to the channel",
+    liveFilmNext:
+        "Next on the same channel: the countdown to 2028, at the end of the year.",
     // Without Morocco: it went back to GMT on 20 September 2026.
     livePageZoneNote:
         "The Swiss stream is right wherever it is GMT+1 (also written UTC+1 or CET) on 31 December: Switzerland, mainland France, Belgium, Luxembourg, Germany, Austria, Italy, mainland Spain, Algeria and Tunisia."

@@ -63,12 +63,12 @@ describe("trailing slashes", () => {
 });
 
 describe("live shortcut", () => {
-  it("sends /live to the page of the ten countdown streams, in the visitor's language", () => {
-    // The page rather than one video: ten streams run at once, and it opens on
-    // the Swiss one. Visitors whose first language is not French get the English
-    // page. Order matters: Vercel applies the first redirect that matches.
-    // Temporary on purpose: browsers cache a permanent redirect for good, and
-    // this address stops making sense once the 2027 countdown is over.
+  it("sends /live to the New Year page, in the visitor's language", () => {
+    // The page rather than one video: what it shows can change, while this
+    // address stays written under every video of the channel. Visitors whose
+    // first language is not French get the English page. Order matters: Vercel
+    // applies the first redirect that matches. Temporary on purpose: browsers
+    // cache a permanent redirect for good, and this address may lead elsewhere.
     expect(
       vercelConfig.redirects.filter((redirect) => redirect.source === "/live")
     ).toEqual([

@@ -20,7 +20,7 @@ import {
   resolveLocalizedField,
   truncateText,
 } from "@features/it-services/lib/portfolio-helpers";
-import { SWISS_LIVE, watchUrl } from "@features/live-2027/lib/lives";
+import { THANKS_FILM, THANKS_FILM_URL } from "@features/live-2027/lib/lives";
 
 export const SITE_NAME = "MediaSmart";
 export const SITE_URL = "https://mediasmart.ch";
@@ -65,8 +65,8 @@ type RouteSeoDefinition = {
   faqKeys?: string[];
   /** Dictionary section the keys live in. Defaults to `it`. */
   faqSection?: string;
-  /** The New Year stream, as this page presents it. Temporary: see `buildLiveVideo`. */
-  liveVideo?: { name: string; description: string };
+  /** The video this page shows, as it presents it. Temporary: see `buildPageVideo`. */
+  video?: { name: string; description: string };
 };
 
 type StructuredDataNode = Record<string, unknown>;
@@ -192,17 +192,17 @@ const buildBreadcrumbList = (
 });
 
 /**
- * The Swiss New Year stream, for the one page that shows it.
+ * The New Year thank-you film, for the one page that shows it.
  *
- * `publication` carries the three properties Google asks for before it treats a
- * video as a live broadcast. The dates are the stream's own, not the page's.
+ * It took the place of the Swiss stream, described as a live broadcast until the
+ * page stopped showing it: structured data has to match what a visitor can see.
  *
- * Temporary: the list of what goes with it after 1 January 2027 is at the top of
+ * Temporary: the list of what goes with the page is at the top of
  * features/home/components/live-countdown.tsx.
  */
-const buildLiveVideo = (
+const buildPageVideo = (
   canonicalUrl: string,
-  video: NonNullable<RouteSeoDefinition["liveVideo"]>
+  video: NonNullable<RouteSeoDefinition["video"]>
 ): StructuredDataNode => ({
   "@type": "VideoObject",
   "@id": `${canonicalUrl}#video`,
@@ -210,31 +210,26 @@ const buildLiveVideo = (
   description: video.description,
   // The second one is there for every video; the first needs an HD thumbnail.
   thumbnailUrl: ["maxresdefault", "hqdefault"].map(
-    (size) => `https://i.ytimg.com/vi/${SWISS_LIVE.videoId}/${size}.jpg`
+    (size) => `https://i.ytimg.com/vi/${THANKS_FILM.videoId}/${size}.jpg`
   ),
-  uploadDate: SWISS_LIVE.publishedDate,
-  embedUrl: `https://www.youtube.com/embed/${SWISS_LIVE.videoId}`,
-  sameAs: watchUrl(SWISS_LIVE.videoId),
-  // The words on screen are French whichever page describes them.
-  inLanguage: "fr",
+  uploadDate: THANKS_FILM.publishedDate,
+  duration: THANKS_FILM.duration,
+  embedUrl: `https://www.youtube.com/embed/${THANKS_FILM.videoId}`,
+  sameAs: THANKS_FILM_URL,
+  // The words on screen are French, with a smaller translation below, mostly English.
+  inLanguage: ["fr", "en"],
   creator: {
     "@id": `${SITE_URL}/#organization`,
   },
   mainEntityOfPage: {
     "@id": `${canonicalUrl}#webpage`,
   },
-  publication: {
-    "@type": "BroadcastEvent",
-    isLiveBroadcast: true,
-    startDate: SWISS_LIVE.startDate,
-    endDate: SWISS_LIVE.endDate,
-  },
 });
 
 // Builds the JSON-LD @graph array for a given page.
 // Always includes Organization, WebSite, and WebPage nodes.
 // A Service node is added for pages that define a serviceType.
-// A VideoObject node is added for the page that defines a liveVideo.
+// A VideoObject node is added for the page that defines a video.
 // A BreadcrumbList node is added for all pages except the homepage.
 const buildStructuredData = (
   language: AppLanguage,
@@ -348,8 +343,8 @@ const buildStructuredData = (
     if (faq) graph.push(faq);
   }
 
-  if (seo.liveVideo) {
-    graph.push(buildLiveVideo(canonicalUrl, seo.liveVideo));
+  if (seo.video) {
+    graph.push(buildPageVideo(canonicalUrl, seo.video));
   }
 
   if (canonicalUrl !== `${SITE_URL}${buildLocalizedPath(language, "/")}`) {

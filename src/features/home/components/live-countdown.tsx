@@ -38,7 +38,11 @@ import { useTranslations } from "@shared/i18n/translator";
  * le focus clavier. Sur la page, elle ne garde que son texte de fin, une fois le
  * lecteur refermé.
  *
- * Ensuite, à supprimer :
+ * La page, elle, sert encore : depuis le 2 janvier elle montre la vidéo de
+ * remerciements et le bouton pour s'abonner (features/live-2027/components/), et
+ * mediasmart.ch/live, écrit sous toutes les vidéos de la chaîne, y mène.
+ *
+ * Quand elle ne servira plus, à supprimer :
  *   - ce composant et son import dans home-page.tsx, les clés home.live*, les
  *     règles .live-* de sections.css, les modificateurs
  *     .launch-countdown-lg/-xl/-surface de countdown.css,
@@ -46,7 +50,7 @@ import { useTranslations } from "@shared/i18n/translator";
  *     test ;
  *   - la page : src/features/live-2027/, sa route dans router.tsx, ses entrées
  *     dans prerender.tsx, page-top-backdrop.tsx, route-seo-data.json et
- *     sitemap.xml, et la clé "live-2027" de route-meta.ts avec buildLiveVideo
+ *     sitemap.xml, et la clé "live-2027" de route-meta.ts avec buildPageVideo
  *     et son test ;
  *   - dans vercel.json, remplacer ses deux « rewrites » par deux redirections
  *     301 vers /fr et /en, comme pour video-services : Google connaîtra
