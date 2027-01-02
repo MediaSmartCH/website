@@ -5,8 +5,8 @@
  * les données structurées (shared/seo/route-meta.ts) lisent tous les mêmes
  * identifiants et les mêmes heures ici.
  *
- * Temporaire, comme tout src/features/live-2027/. Ce qu'il faut supprimer après
- * le 1er janvier est listé en tête de features/home/components/live-countdown.tsx.
+ * Temporaire, comme tout src/features/live-2027/. Ce qu'il faudra supprimer avec
+ * la page est listé en tête de features/home/components/live-countdown.tsx.
  */
 
 /** La page des dix lives, sans le préfixe de langue. */
@@ -17,14 +17,21 @@ export const NEW_YEAR_MS = Date.UTC(2026, 11, 31, 23, 0, 0);
 /** Fin du direct suisse : 1er janvier 2027, 20 h heure suisse. */
 export const LIVE_END_MS = Date.UTC(2027, 0, 1, 19, 0, 0);
 
-/** Le direct suisse, celui du lecteur. Les dates vont dans les données structurées. */
-export const SWISS_LIVE = {
-  videoId: "eN_d-M0wNxM",
-  startDate: "2026-12-18T18:27:02+01:00",
-  /** La mise en ligne publique (uploadDate), pas le début de la diffusion. */
-  publishedDate: "2026-12-20T09:58:02+01:00",
-  endDate: "2027-01-01T20:00:00+01:00",
+/** Le direct suisse, celui du lecteur. */
+export const SWISS_LIVE = { videoId: "eN_d-M0wNxM" };
+
+/** La vidéo de remerciements, que la page montre une fois le dernier live arrêté.
+ *  La date et la durée vont dans les données structurées. */
+export const THANKS_FILM = {
+  videoId: "BxOCa1Ou4tw",
+  publishedDate: "2027-01-02T15:00:00+01:00",
+  duration: "PT1M27S",
 };
+export const THANKS_FILM_URL = `https://www.youtube.com/shorts/${THANKS_FILM.videoId}`;
+
+/** L'identifiant de la chaîne plutôt que son @nom, qui peut changer. */
+export const SUBSCRIBE_URL =
+  "https://www.youtube.com/channel/UCzykIeB6l_yMNhN_C65WzBg?sub_confirmation=1";
 
 export const watchUrl = (videoId: string): string =>
   `https://www.youtube.com/watch?v=${videoId}`;

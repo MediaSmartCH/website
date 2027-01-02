@@ -14,9 +14,8 @@ import {
   LIVE_END_MS,
   LIVES,
   liveState,
-  NEW_YEAR_MS,
-  SWISS_LIVE,
   swissTime,
+  THANKS_FILM,
 } from "@features/live-2027/lib/lives";
 
 const ZONES: Record<string, string> = {
@@ -93,12 +92,13 @@ describe("the ten streams", () => {
 
 describe("the Swiss stream", () => {
   it("ends at the moment its section closes", () => {
-    expect(Date.parse(SWISS_LIVE.endDate)).toBe(LIVE_END_MS);
     expect(LIVES.find((live) => live.key === "switzerland")?.endMs).toBe(LIVE_END_MS);
   });
+});
 
-  it("was running before it went public, and well before midnight", () => {
-    expect(Date.parse(SWISS_LIVE.startDate)).toBeLessThan(Date.parse(SWISS_LIVE.publishedDate));
-    expect(Date.parse(SWISS_LIVE.publishedDate)).toBeLessThan(NEW_YEAR_MS);
+describe("the thank-you video", () => {
+  it("is none of the streams, and came out after the last of them", () => {
+    expect(LIVES.map((live) => live.videoId)).not.toContain(THANKS_FILM.videoId);
+    expect(Date.parse(THANKS_FILM.publishedDate)).toBeGreaterThan(LAST_END_MS);
   });
 });

@@ -1,7 +1,7 @@
 /**
  * Walks the New Year page through its states: counting down, new year, the Swiss
- * stream over, all of them over. It has to change by itself, on days when nobody
- * will be deploying.
+ * stream over, all of them over and the thank-you video in their place. It has to
+ * change by itself, on days when nobody will be deploying.
  */
 
 import { act, fireEvent, render, screen, within } from "@testing-library/react";
@@ -15,7 +15,10 @@ import {
   LIVE_END_MS,
   LIVES,
   NEW_YEAR_MS,
+  SUBSCRIBE_URL,
   SWISS_LIVE,
+  THANKS_FILM,
+  THANKS_FILM_URL,
   watchUrl,
 } from "@features/live-2027/lib/lives";
 import Live2027Page from "@features/live-2027/live-2027-page";
@@ -49,9 +52,12 @@ const TILE_WORDS = {
   },
 };
 
-/** A translation as the queries read it: no markup, no non-breaking spaces. */
-const plain = (html: string) =>
-  (new DOMParser().parseFromString(html, "text/html").body.textContent ?? "").replace(/\s+/g, " ");
+/** A translation as an accessible name reads: no markup, its non-breaking spaces kept. */
+const unmarked = (html: string) =>
+  new DOMParser().parseFromString(html, "text/html").body.textContent ?? "";
+
+/** The same for the other queries, which read a non-breaking space as a plain one. */
+const plain = (html: string) => unmarked(html).replace(/\s+/g, " ");
 
 function show(node: React.ReactNode, language: AppLanguage, now: number) {
   vi.setSystemTime(now);
@@ -149,19 +155,45 @@ describe.each(["fr", "en"] as const)("the 2027 countdown page in %s", (language)
     expect(screen.getAllByText(text.livePageOver)).toHaveLength(5);
   });
 
-  it("keeps nothing but the closing text once the last stream is over", () => {
+  it("swaps the list for the thank-you video once the last stream is over", () => {
     show(<Live2027Page />, language, LAST_END_MS - 1000);
     expect(youtubeLinks()).toHaveLength(1);
+    expect(screen.queryByText(plain(text.liveFilmDescription))).not.toBeInTheDocument();
 
     act(() => void vi.advanceTimersByTime(1100));
 
     expect(screen.getByRole("heading", { level: 1 })).toBeInTheDocument();
     expect(screen.getByText(plain(text.liveDescriptionEnded))).toBeInTheDocument();
     expect(screen.queryByRole("table")).not.toBeInTheDocument();
-    expect(screen.queryByRole("link")).not.toBeInTheDocument();
-    expect(screen.queryByRole("button")).not.toBeInTheDocument();
     // Nobody was on the button: the focus is not to be moved either.
     expect(document.body).toHaveFocus();
+
+    const film = within(screen.getByRole("region", { name: unmarked(text.liveFilmTitle) }));
+    expect(film.getByText(plain(text.liveFilmNext))).toBeInTheDocument();
+    expect(
+      film.getByRole("link", { name: `${text.liveFilmSubscribe} ${text.liveNewTab}` })
+    ).toHaveAttribute("href", SUBSCRIBE_URL);
+    expect(
+      film.getByRole("link", { name: `${text.liveFilmOpen} ${text.liveNewTab}` })
+    ).toHaveAttribute("href", THANKS_FILM_URL);
+  });
+
+  it("plays the thank-you video on the page, asking YouTube for nothing before", () => {
+    const { container } = show(<Live2027Page />, language, LAST_END_MS);
+    expect(container.querySelector("iframe")).toBeNull();
+    expect(container.querySelector("img")?.getAttribute("src")).not.toContain("//");
+
+    const play = screen.getByRole("button", { name: text.liveFilmPlay });
+    expect(play).toHaveAccessibleDescription(text.livePrivacy);
+    fireEvent.click(play);
+
+    const player = container.querySelector("iframe");
+    expect(player?.getAttribute("src")).toContain(
+      `https://www.youtube-nocookie.com/embed/${THANKS_FILM.videoId}`
+    );
+    // The button has gone: the keyboard goes on from the player, not from the top.
+    expect(player).toHaveFocus();
+    expect(screen.queryByRole("button")).not.toBeInTheDocument();
   });
 
   it("takes the button away from someone who had closed the player, not the focus", () => {

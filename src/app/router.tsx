@@ -114,8 +114,8 @@ const routes: RouteObject[] = [
              200 sur une adresse qui n'existe pas. */
           { path: "projects", element: Wrap(<WorkIndexPage />) },
           { path: "projects/:slug", element: Wrap(<WorkDetailPage />) },
-          /* Temporaire : le compte à rebours du Nouvel An 2027, à retirer en
-             janvier (liste complète en tête de
+          /* Temporaire : le compte à rebours du Nouvel An 2027, puis sa vidéo de
+             remerciements (ce qui partira avec : liste complète en tête de
              features/home/components/live-countdown.tsx). */
           { path: "compte-a-rebours-2027", element: Wrap(<Live2027Page />) },
           /* VIDÉO DÉSACTIVÉ — NE PAS SUPPRIMER

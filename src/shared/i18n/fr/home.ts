@@ -318,6 +318,16 @@ const home = {
         mexico: "Mexico",
         losAngeles: "Los Angeles"
     },
+    // La vidéo de remerciements, à la place de la liste une fois tous les lives finis.
+    liveFilmTitle: "Quel minuit a <span>gagné</span> ?",
+    liveFilmDescription:
+        "Dix comptes à rebours en direct, de Sydney à Los Angeles. Combien étiez-vous à chaque minuit ? Notre vidéo de remerciements dévoile le classement, du dernier au premier.",
+    liveFilmPlay: "Regarder la vidéo (1 min 27)",
+    liveFilmOpen: "Voir la vidéo sur YouTube",
+    liveFilmPlayerTitle: "Quel minuit a gagné ? La vidéo de remerciements, sur YouTube",
+    liveFilmSubscribe: "S'abonner à la chaîne",
+    liveFilmNext:
+        "Prochain rendez-vous sur la même chaîne : le compte à rebours vers 2028, à la fin de l'année.",
     // Sans le Maroc : il est revenu à GMT le 20 septembre 2026.
     livePageZoneNote:
         "Le live suisse convient partout où il est GMT+1 (aussi écrit UTC+1 ou CET) le 31 décembre : en Suisse, en France métropolitaine, en Belgique, au Luxembourg, en Allemagne, en Autriche, en Italie, en Espagne continentale, en Algérie et en Tunisie."

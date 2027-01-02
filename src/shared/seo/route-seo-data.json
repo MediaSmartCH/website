@@ -135,13 +135,13 @@
       },
       "live-2027": {
         "pageName": "Compte à rebours Nouvel An 2027",
-        "title": "Compte à rebours Nouvel An 2027 en direct (GMT+1) | MediaSmart",
-        "description": "Compte à rebours 2027 en direct, à l'heure suisse et française (GMT+1), jour et nuit et en musique. Et neuf autres lives, de Sydney à Los Angeles.",
+        "title": "Compte à rebours 2027 : quel minuit a gagné ? | MediaSmart",
+        "description": "Dix comptes à rebours du Nouvel An en direct, de Sydney à Los Angeles : combien étiez-vous à minuit ? Le classement en vidéo, et rendez-vous fin 2027.",
         "robots": "index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1",
         "shareImageAlt": "MediaSmart - compte à rebours Nouvel An 2027",
-        "liveVideo": {
-          "name": "Compte à rebours Nouvel An 2027 en direct, à l'heure suisse et française (GMT+1)",
-          "description": "Le compte à rebours du Nouvel An 2027 en direct depuis la Suisse, jour et nuit et en musique, jusqu'au 1er janvier 2027 à 20 h."
+        "video": {
+          "name": "Quel minuit a gagné ? Le classement de nos dix comptes à rebours du Nouvel An 2027",
+          "description": "Dix comptes à rebours du Nouvel An 2027 en direct, de Sydney à Los Angeles, classés du dernier au premier selon le nombre de spectateurs à minuit."
         }
       },
       "not-found": {
@@ -248,13 +248,13 @@
       },
       "live-2027": {
         "pageName": "New Year Countdown 2027",
-        "title": "New Year Countdown 2027 Live (GMT+1) | MediaSmart",
-        "description": "New Year countdown 2027 live, in Swiss and French time (GMT+1), day and night with music. Plus nine more live streams, from Sydney to Los Angeles.",
+        "title": "New Year Countdown 2027: Which Midnight Won? | MediaSmart",
+        "description": "Ten live New Year countdowns, from Sydney to Los Angeles: how many of you were there at midnight? The ranking on video, and see you at the end of 2027.",
         "robots": "index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1",
         "shareImageAlt": "MediaSmart - New Year countdown 2027",
-        "liveVideo": {
-          "name": "New Year Countdown 2027 live, Central European Time (CET, GMT+1)",
-          "description": "The 2027 New Year countdown live from Switzerland, day and night with music, until 8 pm on 1 January 2027."
+        "video": {
+          "name": "Which Midnight Won? Our Ten New Year 2027 Countdowns, Ranked",
+          "description": "Ten live New Year 2027 countdowns, from Sydney to Los Angeles, ranked from last to first by the number of viewers at midnight."
         }
       },
       "not-found": {

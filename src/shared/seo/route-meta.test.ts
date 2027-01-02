@@ -9,7 +9,7 @@
 
 import { describe, expect, it } from "vitest";
 
-import { LIVE_END_MS, LIVE_PAGE_PATH, SWISS_LIVE } from "@features/live-2027/lib/lives";
+import { LIVE_PAGE_PATH, THANKS_FILM } from "@features/live-2027/lib/lives";
 
 import { AREAS_SERVED, OFFICE_ADDRESS, SOCIAL_LINKS } from "@shared/constants/contact";
 import { registerLocale } from "@shared/i18n/registry";
@@ -83,27 +83,21 @@ describe("faq node", () => {
 
 // Temporary, goes with the New Year page: see the list at the top of
 // features/home/components/live-countdown.tsx.
-describe("live video node", () => {
-  it.each(["fr", "en"] as const)("announces the Swiss stream as a live broadcast in %s", (language) => {
+describe("video node of the New Year page", () => {
+  it.each(["fr", "en"] as const)("describes the video the page shows in %s", (language) => {
     const { structuredData } = resolveRouteSeo(`/${language}${LIVE_PAGE_PATH}`, language);
     const graph = structuredData?.["@graph"] as Record<string, unknown>[];
     const video = graph.find((node) => node["@type"] === "VideoObject");
 
-    // name, thumbnailUrl and uploadDate are the three Google requires; the
-    // three of the BroadcastEvent are what makes it a live one.
+    // name, thumbnailUrl and uploadDate are the three Google requires.
     expect(video).toMatchObject({
       name: expect.stringContaining("2027"),
-      thumbnailUrl: expect.arrayContaining([expect.stringContaining(SWISS_LIVE.videoId)]),
-      uploadDate: SWISS_LIVE.publishedDate,
-      embedUrl: expect.stringContaining(SWISS_LIVE.videoId),
-      publication: {
-        "@type": "BroadcastEvent",
-        isLiveBroadcast: true,
-        startDate: SWISS_LIVE.startDate,
-        endDate: SWISS_LIVE.endDate,
-      },
+      thumbnailUrl: expect.arrayContaining([expect.stringContaining(THANKS_FILM.videoId)]),
+      uploadDate: THANKS_FILM.publishedDate,
+      embedUrl: expect.stringContaining(THANKS_FILM.videoId),
     });
-    expect(Date.parse(SWISS_LIVE.endDate)).toBe(LIVE_END_MS);
+    // The streams are over: nothing on the page is live any more.
+    expect(video).not.toHaveProperty("publication");
   });
 
   it("is on no other page, the homepage included", () => {
